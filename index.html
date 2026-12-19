@@ -21,6 +21,9 @@ main{padding:14px;max-width:700px;margin:auto}
 #text{font-size:19px;word-wrap:break-word}#text p{margin:0 0 .8em}h1,h2{outline:none}
 button{min-height:48px}
 button.item{width:100%;text-align:left;background:var(--card);color:var(--fg)!important;font-size:16px;border:1px solid var(--bd);border-radius:10px;margin:8px 0;line-height:1.6}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:34px;line-height:1;padding:0;box-shadow:0 2px 12px #000a;z-index:6}
+#lib{padding-bottom:100px}
+.empty{text-align:center;padding-top:6vh}.empty svg{width:270px;max-width:80%;height:auto}.empty h2{font-size:24px;margin:12px 0 18px}
 .item2{display:flex;gap:8px;align-items:center}.item2 .item{flex:1}
 body.light button.g,body.light button.item{color:var(--fg)!important}
 .nav{display:flex;gap:8px;margin:18px 0}.nav button{flex:1}
@@ -46,6 +49,34 @@ textarea{height:140px}
  <section id="lib">
   <h3>រឿងរបស់ខ្ញុំ</h3>
   <div id="books"></div>
+  <button class="fab" aria-label="បន្ថែមរឿង" onclick="showAdd()">+</button>
+ </section>
+ <!-- ទំព័រទទេ -->
+ <section id="empty" class="hide empty">
+  <svg viewBox="0 0 300 280" aria-hidden="true" focusable="false">
+ <defs><clipPath id="cb"><circle cx="150" cy="140" r="122"/></clipPath></defs>
+ <circle cx="150" cy="140" r="122" fill="#2a1d58"/>
+ <g clip-path="url(#cb)">
+  <circle cx="70" cy="80" r="14" fill="#4a35a0"/><circle cx="235" cy="95" r="9" fill="#4a35a0"/>
+  <ellipse cx="150" cy="262" rx="120" ry="70" fill="#6b4fd0"/>
+  <ellipse cx="108" cy="240" rx="18" ry="8" fill="#5a3fb8"/><ellipse cx="196" cy="252" rx="22" ry="9" fill="#5a3fb8"/>
+ </g>
+ <g fill="#e0a070"><circle cx="82" cy="150" r="3"/><circle cx="222" cy="60" r="3.5"/><circle cx="248" cy="165" r="2.5"/></g>
+ <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M140 188 L122 224" stroke-width="17"/><path d="M162 188 L192 214" stroke-width="17"/></g>
+ <rect x="126" y="128" width="50" height="68" rx="22" fill="#fff"/>
+ <circle cx="151" cy="104" r="27" fill="#fff"/>
+ <circle cx="157" cy="106" r="16" fill="#2a1d58"/><circle cx="157" cy="106" r="12" fill="#f08ad0"/>
+ <circle cx="153" cy="104" r="2" fill="#2a1d58"/><circle cx="162" cy="104" r="2" fill="#2a1d58"/>
+ <path d="M153 110 q5 5 10 0" stroke="#2a1d58" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M126 164 L150 172 L174 164 L174 196 L150 204 L126 196 Z" fill="#e0a070"/>
+ <path d="M150 172 V204" stroke="#8a4b2a" stroke-width="3"/>
+ <circle cx="128" cy="178" r="7" fill="#fff"/><circle cx="172" cy="178" r="7" fill="#fff"/>
+</svg>
+  <h2 id="emptyT">ចាប់ផ្ដើមអាន</h2>
+  <button onclick="showAdd()">បន្ថែមរឿង</button>
+ </section>
+ <!-- ទំព័របន្ថែមរឿង -->
+ <section id="add" class="hide">
   <h3>បន្ថែមរឿងថ្មី</h3>
   <input type="text" id="newTitle" aria-label="ឈ្មោះរឿង" placeholder="ឈ្មោះរឿង">
   <p><label>ជ្រើសឯកសារ .txt៖ <input type="file" id="file" accept=".txt,text/plain"></label></p>
@@ -75,10 +106,11 @@ function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
 let books=load("nv_books",{}), pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
-function show(id){["lib","toc","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){["lib","empty","add","toc","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថែមរឿង";$("title").focus({preventScroll:true});window.scrollTo(0,0)}
 function showLib(){
-  saveScroll();show("lib");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
+  saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
   $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item2"><button class="item" onclick="openBook('${id}',true)"><b>${esc(books[id].title)}</b><br><small>${books[id].chapters.length} ជំពូក${p?" · អានដល់ជំពូក "+(p.ch+1):""}</small></button><button class="g" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
