@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>កម្មវិធីអានរឿង</title>
+<style>
+:root{--bg:#000;--fg:#d6d6d6;--card:#000;--ac:#e0a070;--bd:#262626;color-scheme:dark}
+body.light{--bg:#fbf7ef;--fg:#222;--card:#fff;--ac:#8a4b2a;--bd:#ddd}
+button,.btn{color:#000!important}
+body.light button,body.light .btn{color:#fff!important}
+button.g{color:var(--fg)!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:8px;display:flex;gap:6px;align-items:center;z-index:5}
+header h1{font-size:16px;margin:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button,.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:14px}
+button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+button:disabled{opacity:.4}
+main{padding:14px;max-width:700px;margin:auto}
+#text{white-space:pre-wrap;font-size:19px;word-wrap:break-word}
+.nav{display:flex;gap:8px;margin:18px 0}.nav button{flex:1}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item.cur{border-color:var(--ac);border-width:2px}
+.item span{flex:1}
+textarea,input[type=text]{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+textarea{height:140px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:9}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+ <button class="g" id="back" onclick="showLib()">☰</button>
+ <h1 id="title">បណ្ណាល័យ</h1>
+ <button class="g" onclick="fs(-1)">A-</button>
+ <button class="g" onclick="fs(1)">A+</button>
+ <button class="g" onclick="toggleDark()">◐</button>
+</header>
+<main>
+ <!-- បណ្ណាល័យ -->
+ <section id="lib">
+  <h3>រឿងរបស់ខ្ញុំ</h3>
+  <div id="books"></div>
+  <h3>បន្ថែមរឿងថ្មី</h3>
+  <input type="text" id="newTitle" placeholder="ឈ្មោះរឿង">
+  <p><label>ជ្រើសឯកសារ .txt៖ <input type="file" id="file" accept=".txt,text/plain"></label></p>
+  <p>ឬ ចម្លងអត្ថបទមកដាក់ទីនេះ៖</p>
+  <textarea id="paste" placeholder="ដាក់អត្ថបទរឿងទាំងមូលនៅទីនេះ..."></textarea>
+  <p><button onclick="addBook()">បន្ថែមរឿង</button></p>
+  <small>កម្មវិធីនឹងបំបែកជំពូកដោយស្វ័យប្រវត្តិ ពេលឃើញបន្ទាត់ដែលចាប់ផ្ដើមដោយពាក្យ «ជំពូក» ឬ «Chapter»។</small>
+ </section>
+ <!-- បញ្ជីជំពូក -->
+ <section id="toc" class="hide"><div id="tocList"></div></section>
+ <!-- អាន -->
+ <section id="reader" class="hide">
+  <h2 id="chTitle"></h2>
+  <div id="text"></div>
+  <div class="nav">
+   <button id="prev" onclick="go(-1)">« ជំពូកមុន</button>
+   <button class="g" onclick="showToc()">បញ្ជី</button>
+   <button id="next" onclick="go(1)">ជំពូកបន្ទាប់ »</button>
+  </div>
+  <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
+ </section>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
+let books=load("nv_books",{}), pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)}
+function show(id){["lib","toc","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function showLib(){
+  saveScroll();show("lib");$("title").textContent="បណ្ណាល័យ";
+  const ids=Object.keys(books);
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item"><span onclick="openBook('${id}')"><b>${esc(books[id].title)}</b><br><small>${books[id].chapters.length} ជំពូក${p?" · អានដល់ជំពូក "+(p.ch+1):""}</small></span><button onclick="openBook('${id}')">អាន</button><button class="g" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+}
+function split(text){
+  const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
+  const re=/^\s*(ជំពូក|Chapter|CHAPTER|chapter)\b?.*$/;
+  for(const l of lines){
+    if(re.test(l)&&l.length<120){c={t:l.trim(),c:""};out.push(c)}
+    else{if(!c){c={t:"ការចាប់ផ្ដើម",c:""};out.push(c)}c.c+=l+"\n"}
+  }
+  out.forEach(x=>x.c=x.c.trim());
+  return out.filter(x=>x.c||x.t);
+}
+function addBook(){
+  const text=$("paste").value.trim(), title=$("newTitle").value.trim()||"រឿងថ្មី";
+  if(!text)return toast("សូមដាក់អត្ថបទជាមុន");
+  const id="b"+Date.now();books[id]={title,chapters:split(text)};
+  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";toast("បានបន្ថែម");showLib()}else delete books[id];
+}
+$("file").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{$("paste").value=r.result;if(!$("newTitle").value)$("newTitle").value=f.name.replace(/\.txt$/i,"");toast("បានអានឯកសារ សូមចុច «បន្ថែមរឿង»")};
+  r.readAsText(f,"UTF-8");
+};
+function delBook(id){if(confirm("លុបរឿងនេះ?")){delete books[id];delete pos[id];save("nv_books",books);save("nv_pos",pos);showLib()}}
+function openBook(id){cur=id;const p=pos[id];openCh(p?p.ch:0,p?p.sc:0)}
+function openCh(i,sc){
+  const b=books[cur];ch=Math.max(0,Math.min(i,b.chapters.length-1));
+  const c=b.chapters[ch];
+  $("title").textContent=b.title;$("chTitle").textContent=c.t;
+  $("text").textContent=c.c;$("text").style.fontSize=size+"px";
+  $("prev").disabled=ch===0;$("next").disabled=ch===b.chapters.length-1;
+  show("reader");window.scrollTo(0,sc||0);
+  pos[cur]={ch,sc:sc||0};save("nv_pos",pos);
+}
+function go(d){openCh(ch+d,0)}
+function showToc(){
+  saveScroll();const b=books[cur];show("toc");
+  $("tocList").innerHTML=b.chapters.map((c,i)=>`<div class="item ${i===ch?"cur":""}" onclick="openCh(${i},0)"><span>${esc(c.t)}</span></div>`).join("");
+  setTimeout(()=>{const e=document.querySelector(".item.cur");if(e)e.scrollIntoView({block:"center"})},50);
+}
+function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
+let tm;window.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(saveScroll,400)});
+document.addEventListener("visibilitychange",saveScroll);window.addEventListener("pagehide",saveScroll);
+function fs(d){size=Math.max(14,Math.min(34,size+d*2));save("nv_size",size);$("text").style.fontSize=size+"px"}
+function toggleDark(){document.body.classList.toggle("light");save("nv_light",document.body.classList.contains("light"))}
+function copyCh(){
+  const t=books[cur].chapters[ch];const s=t.t+"\n\n"+t.c;
+  const ok=()=>toast("បានចម្លងរួចរាល់");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,fb);else fb();
+  function fb(){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("ចម្លងមិនបាន")}a.remove()}
+}
+if(load("nv_light",false))document.body.classList.add("light");
+// បើកឡើងវិញ ទៅកន្លែងដែលបានឈប់ដោយស្វ័យប្រវត្តិ
+(function(){const last=load("nv_last",null);window.addEventListener("pagehide",()=>save("nv_last",cur));
+ if(last&&books[last])openBook(last);else showLib()})();
+</script>
+</body>
+</html>
