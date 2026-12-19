@@ -37,6 +37,15 @@ small{color:var(--mut)}
 #lib{padding-bottom:100px}
 .empty{text-align:center;padding-top:6vh}.empty svg{width:270px;max-width:80%;height:auto}.empty h2{font-size:24px;margin:12px 0 18px;color:var(--act)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--on);padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;z-index:9}
+.row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.row>div{flex:1;min-width:0}
+.coverbtn{width:84px;height:112px;flex:none;padding:0;overflow:hidden;border-radius:10px;font-size:26px;line-height:1.3}
+.cov{width:72px;height:96px;flex:none;object-fit:cover;border-radius:8px;display:block}
+.coverbtn .cov{width:100%;height:100%;border-radius:0}
+.cov.def{background:#0f9f6e;border-left:7px solid #0b7f58;color:#00140c;font-size:30px;font-weight:700;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1}
+.card{display:flex;gap:12px;align-items:center}
+.tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.tx b{font-size:17px;overflow-wrap:anywhere}
+.badge{align-self:flex-start;background:var(--acs);color:var(--act);border-radius:8px;padding:0 10px;font-size:14px;line-height:1.7}
 .hide{display:none}
 </style>
 </head>
@@ -82,7 +91,11 @@ small{color:var(--mut)}
  <!-- ទំព័របន្ថែមរឿង -->
  <section id="add" class="hide">
   <h3>បន្ថែមរឿងថ្មី</h3>
-  <input type="text" id="newTitle" aria-label="ឈ្មោះរឿង" placeholder="ឈ្មោះរឿង">
+  <div class="row">
+   <button type="button" class="g coverbtn" id="coverBtn" aria-label="ជ្រើសរូបគម្រប" onclick="$('coverFile').click()">+<br><small>រូបគម្រប</small></button>
+   <div><input type="text" id="newTitle" aria-label="ឈ្មោះរឿង" placeholder="ឈ្មោះរឿង"></div>
+  </div>
+  <input type="file" id="coverFile" accept="image/*" class="hide">
   <p><label>ជ្រើសឯកសារ .txt៖ <input type="file" id="file" accept=".txt,text/plain"></label></p>
   <p>ឬ ចម្លងអត្ថបទមកដាក់ទីនេះ៖</p>
   <textarea id="paste" aria-label="អត្ថបទរឿង" placeholder="ដាក់អត្ថបទរឿងទាំងមូលនៅទីនេះ..."></textarea>
@@ -112,11 +125,16 @@ let books=load("nv_books",{}), pos=load("nv_pos",{}), size=load("nv_size",19), c
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
 function show(id){["lib","empty","add","toc","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const KH="០១២៣៤៥៦៧៨៩";function kh(n){return String(n).replace(/\d/g,d=>KH[d])}
+let coverData="";
+function showCoverPrev(){const b=$("coverBtn");if(coverData){b.innerHTML="";const i=document.createElement("img");i.className="cov";i.alt="";i.src=coverData;b.appendChild(i);b.setAttribute("aria-label","រូបគម្របត្រូវបានជ្រើស ចុចដើម្បីប្តូរ")}else{b.innerHTML="+<br><small>រូបគម្រប</small>";b.setAttribute("aria-label","ជ្រើសរូបគម្រប")}}
+$("coverFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=300,H=400,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);coverData=c.toDataURL("image/jpeg",.8);showCoverPrev();toast("បានជ្រើសរូបគម្រប")};im.onerror=()=>toast("រូបភាពនេះបើកមិនបាន");im.src=r.result};r.readAsDataURL(f);e.target.value=""};
+function covHtml(b){if(b.cover)return `<img class="cov" alt="" src="${b.cover}">`;let l;try{l=[...new Intl.Segmenter("km",{granularity:"grapheme"}).segment(b.title)][0].segment}catch(e){l=Array.from(b.title)[0]||"?"}return `<span class="cov def" aria-hidden="true">${esc(l.toUpperCase())}</span>`}
 function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថែមរឿង";$("title").focus({preventScroll:true});window.scrollTo(0,0)}
 function showLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item2"><button class="item" onclick="openBook('${id}',true)"><b>${esc(books[id].title)}</b><br><small>${books[id].chapters.length} ជំពូក${p?" · អានដល់ជំពូក "+(p.ch+1):""}</small></button><button class="d" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item2"><button class="item card" onclick="openBook('${id}',true)">${covHtml(books[id])}<span class="tx"><b>${esc(books[id].title)}</b><span class="badge">${kh(books[id].chapters.length)} ជំពូក</span>${p?`<small>អានដល់ជំពូក ${kh(p.ch+1)}</small>`:""}</span></button><button class="d" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
 function split(text){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
@@ -131,8 +149,8 @@ function split(text){
 function addBook(){
   const text=$("paste").value.trim(), title=$("newTitle").value.trim()||"រឿងថ្មី";
   if(!text)return toast("សូមដាក់អត្ថបទជាមុន");
-  const id="b"+Date.now();books[id]={title,chapters:split(text)};
-  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";toast("បានបន្ថែម");showLib()}else delete books[id];
+  const id="b"+Date.now();books[id]={title,cover:coverData,chapters:split(text)};
+  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";coverData="";showCoverPrev();toast("បានបន្ថែម");showLib()}else delete books[id];
 }
 $("file").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
