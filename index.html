@@ -12,7 +12,7 @@ body.light button,body.light .btn{color:#fff!important}
 button.g{color:var(--fg)!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
-header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:8px;display:flex;gap:6px;align-items:center;z-index:5}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;z-index:5}
 header h1{font-size:16px;margin:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 button,.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:14px}
 button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
@@ -80,7 +80,7 @@ function showLib(){
 }
 function split(text){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
-  const re=/^\s*(ជំពូក|Chapter|CHAPTER|chapter)\b?.*$/;
+  const re=/^\s*(ជំពូក|chapter)/i;
   for(const l of lines){
     if(re.test(l)&&l.length<120){c={t:l.trim(),c:""};out.push(c)}
     else{if(!c){c={t:"ការចាប់ផ្ដើម",c:""};out.push(c)}c.c+=l+"\n"}
