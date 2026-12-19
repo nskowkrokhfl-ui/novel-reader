@@ -5,34 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>កម្មវិធីអានរឿង</title>
 <style>
-:root{--bg:#000;--fg:#d6d6d6;--card:#000;--ac:#e0a070;--bd:#262626;color-scheme:dark}
-body.light{--bg:#fbf7ef;--fg:#222;--card:#fff;--ac:#8a4b2a;--bd:#ddd}
-button,.btn{color:#000!important}
-body.light button,body.light .btn{color:#fff!important}
-button.g{color:var(--fg)!important}
+:root{--bg:#000;--fg:#dcdcdc;--mut:#7f9a90;--card:#0b130f;--bd:#173026;--ac:#10b981;--on:#00140c;--acs:rgba(16,185,129,.16);--act:#6ee7b7;--dng:rgba(244,63,94,.15);--dngt:#fda4af;color-scheme:dark}
+body.light{--bg:#f4faf7;--fg:#16231d;--mut:#55756a;--card:#fff;--bd:#cfe5db;--ac:#059669;--on:#fff;--acs:rgba(5,150,105,.12);--act:#047857;--dng:rgba(225,29,72,.1);--dngt:#be123c;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
-header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;z-index:5}
-header h1{font-size:16px;margin:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-button,.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:14px}
-button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
-button:disabled{opacity:.4}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;z-index:5}
+header h1{font-size:17px;margin:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--act)}
+h1,h2{outline:none}
+header button{flex-shrink:0;min-width:46px;padding:9px 10px}
+h3{color:var(--act);font-size:18px}
+button{font:inherit;font-size:15px;border:0;border-radius:12px;padding:9px 14px;min-height:48px;background:var(--ac);color:var(--on)}
+button.g{background:var(--acs);color:var(--act)}
+button.d{background:var(--dng);color:var(--dngt)}
+button:active{opacity:.7}
+button:disabled{opacity:.35}
 main{padding:14px;max-width:700px;margin:auto}
-#text{font-size:19px;word-wrap:break-word}#text p{margin:0 0 .8em}h1,h2{outline:none}
-button{min-height:48px}
-button.item{width:100%;text-align:left;background:var(--card);color:var(--fg)!important;font-size:16px;border:1px solid var(--bd);border-radius:10px;margin:8px 0;line-height:1.6}
-.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:34px;line-height:1;padding:0;box-shadow:0 2px 12px #000a;z-index:6}
-#lib{padding-bottom:100px}
-.empty{text-align:center;padding-top:6vh}.empty svg{width:270px;max-width:80%;height:auto}.empty h2{font-size:24px;margin:12px 0 18px}
-.item2{display:flex;gap:8px;align-items:center}.item2 .item{flex:1}
-body.light button.g,body.light button.item{color:var(--fg)!important}
+#chTitle{color:var(--act);border-bottom:1px solid var(--bd);padding-bottom:8px;font-size:22px}
+#text{font-size:19px;word-wrap:break-word}#text p{margin:0 0 .8em}
 .nav{display:flex;gap:8px;margin:18px 0}.nav button{flex:1}
-.item{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.item.cur{border-color:var(--ac);border-width:2px}
-.item span{flex:1}
-textarea,input[type=text]{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+button.item{width:100%;text-align:left;background:var(--card);color:var(--fg);font-size:16px;border:1px solid var(--bd);border-radius:14px;margin:6px 0;line-height:1.6;padding:12px 14px}
+button.item b{color:var(--act)}
+button.item small{color:var(--mut)}
+button.item.cur{border:1.5px solid var(--ac);background:var(--acs)}
+.item2{display:flex;gap:8px;align-items:center}.item2 .item{flex:1}
+input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg)}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--ac)}
 textarea{height:140px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;z-index:9}
+input[type=file]::file-selector-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;margin-right:10px;background:var(--acs);color:var(--act)}
+small{color:var(--mut)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:34px;line-height:1;padding:0;z-index:6}
+#lib{padding-bottom:100px}
+.empty{text-align:center;padding-top:6vh}.empty svg{width:270px;max-width:80%;height:auto}.empty h2{font-size:24px;margin:12px 0 18px;color:var(--act)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--on);padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;z-index:9}
 .hide{display:none}
 </style>
 </head>
@@ -55,21 +59,21 @@ textarea{height:140px}
  <section id="empty" class="hide empty">
   <svg viewBox="0 0 300 280" aria-hidden="true" focusable="false">
  <defs><clipPath id="cb"><circle cx="150" cy="140" r="122"/></clipPath></defs>
- <circle cx="150" cy="140" r="122" fill="#2a1d58"/>
+ <circle cx="150" cy="140" r="122" fill="#0a2a21"/>
  <g clip-path="url(#cb)">
-  <circle cx="70" cy="80" r="14" fill="#4a35a0"/><circle cx="235" cy="95" r="9" fill="#4a35a0"/>
-  <ellipse cx="150" cy="262" rx="120" ry="70" fill="#6b4fd0"/>
-  <ellipse cx="108" cy="240" rx="18" ry="8" fill="#5a3fb8"/><ellipse cx="196" cy="252" rx="22" ry="9" fill="#5a3fb8"/>
+  <circle cx="70" cy="80" r="14" fill="#14513f"/><circle cx="235" cy="95" r="9" fill="#14513f"/>
+  <ellipse cx="150" cy="262" rx="120" ry="70" fill="#0f9f6e"/>
+  <ellipse cx="108" cy="240" rx="18" ry="8" fill="#0b7f58"/><ellipse cx="196" cy="252" rx="22" ry="9" fill="#0b7f58"/>
  </g>
- <g fill="#e0a070"><circle cx="82" cy="150" r="3"/><circle cx="222" cy="60" r="3.5"/><circle cx="248" cy="165" r="2.5"/></g>
+ <g fill="#f5c16c"><circle cx="82" cy="150" r="3"/><circle cx="222" cy="60" r="3.5"/><circle cx="248" cy="165" r="2.5"/></g>
  <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M140 188 L122 224" stroke-width="17"/><path d="M162 188 L192 214" stroke-width="17"/></g>
  <rect x="126" y="128" width="50" height="68" rx="22" fill="#fff"/>
  <circle cx="151" cy="104" r="27" fill="#fff"/>
- <circle cx="157" cy="106" r="16" fill="#2a1d58"/><circle cx="157" cy="106" r="12" fill="#f08ad0"/>
- <circle cx="153" cy="104" r="2" fill="#2a1d58"/><circle cx="162" cy="104" r="2" fill="#2a1d58"/>
- <path d="M153 110 q5 5 10 0" stroke="#2a1d58" stroke-width="2" fill="none" stroke-linecap="round"/>
- <path d="M126 164 L150 172 L174 164 L174 196 L150 204 L126 196 Z" fill="#e0a070"/>
- <path d="M150 172 V204" stroke="#8a4b2a" stroke-width="3"/>
+ <circle cx="157" cy="106" r="16" fill="#0a2a21"/><circle cx="157" cy="106" r="12" fill="#f08ad0"/>
+ <circle cx="153" cy="104" r="2" fill="#0a2a21"/><circle cx="162" cy="104" r="2" fill="#0a2a21"/>
+ <path d="M153 110 q5 5 10 0" stroke="#0a2a21" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M126 164 L150 172 L174 164 L174 196 L150 204 L126 196 Z" fill="#f5c16c"/>
+ <path d="M150 172 V204" stroke="#a8741c" stroke-width="3"/>
  <circle cx="128" cy="178" r="7" fill="#fff"/><circle cx="172" cy="178" r="7" fill="#fff"/>
 </svg>
   <h2 id="emptyT">ចាប់ផ្ដើមអាន</h2>
@@ -92,7 +96,7 @@ textarea{height:140px}
   <h2 id="chTitle" tabindex="-1"></h2>
   <div id="text"></div>
   <nav class="nav" aria-label="ការរុករកជំពូក">
-   <button id="prev" aria-label="ជំពូកមុន" onclick="go(-1)">« ជំពូកមុន</button>
+   <button id="prev" class="g" aria-label="ជំពូកមុន" onclick="go(-1)">« ជំពូកមុន</button>
    <button class="g" aria-label="បញ្ជីជំពូក" onclick="showToc()">បញ្ជី</button>
    <button id="next" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់ »</button>
   </nav>
@@ -112,7 +116,7 @@ function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថ
 function showLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item2"><button class="item" onclick="openBook('${id}',true)"><b>${esc(books[id].title)}</b><br><small>${books[id].chapters.length} ជំពូក${p?" · អានដល់ជំពូក "+(p.ch+1):""}</small></button><button class="g" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="item2"><button class="item" onclick="openBook('${id}',true)"><b>${esc(books[id].title)}</b><br><small>${books[id].chapters.length} ជំពូក${p?" · អានដល់ជំពូក "+(p.ch+1):""}</small></button><button class="d" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
 function split(text){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
