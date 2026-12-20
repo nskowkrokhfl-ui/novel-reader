@@ -155,7 +155,7 @@ small{color:var(--mut)}
   <div id="text"></div>
   <nav class="nav" aria-label="ការរុករកជំពូក">
    <button id="prev" class="g" aria-label="ជំពូកមុន" onclick="go(-1)">« ជំពូកមុន</button>
-   <button class="g" aria-label="បញ្ជីជំពូក" onclick="showBook()">បញ្ជី</button>
+   <button class="g" aria-label="បញ្ជីជំពូក" onclick="backToBook()">បញ្ជី</button>
    <button id="next" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់ »</button>
   </nav>
   <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
@@ -178,8 +178,8 @@ let coverData="";
 function showCoverPrev(){const b=$("coverBtn");if(coverData){b.innerHTML="";const i=document.createElement("img");i.className="cov";i.alt="";i.src=coverData;b.appendChild(i);b.setAttribute("aria-label","រូបគម្របត្រូវបានជ្រើស ចុចដើម្បីប្តូរ")}else{b.innerHTML="+<br><small>រូបគម្រប</small>";b.setAttribute("aria-label","ជ្រើសរូបគម្រប")}}
 $("coverFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=450,H=600,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);coverData=c.toDataURL("image/jpeg",.85);showCoverPrev();toast("បានជ្រើសរូបគម្រប")};im.onerror=()=>toast("រូបភាពនេះបើកមិនបាន");im.src=r.result};r.readAsDataURL(f);e.target.value=""};
 function covHtml(b){if(b.cover)return `<img class="cov" alt="" src="${b.cover}">`;let l;try{l=[...new Intl.Segmenter("km",{granularity:"grapheme"}).segment(b.title)][0].segment}catch(e){l=Array.from(b.title)[0]||"?"}return `<span class="cov def" aria-hidden="true">${esc(l.toUpperCase())}</span>`}
-function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថែមរឿង";$("title").focus({preventScroll:true});window.scrollTo(0,0)}
-function showLib(){
+function vAdd(){saveScroll();show("add");$("title").textContent="បន្ថែមរឿង";$("title").focus({preventScroll:true});window.scrollTo(0,0)}
+function vLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
   $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].chapters.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
@@ -198,14 +198,14 @@ function addBook(){
   const text=$("paste").value.trim(), title=$("newTitle").value.trim()||"រឿងថ្មី";
   if(!text)return toast("សូមដាក់អត្ថបទជាមុន");
   const id="b"+Date.now();books[id]={title,cover:coverData,chapters:split(text)};
-  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";coverData="";showCoverPrev();toast("បានបន្ថែម");showLib()}else delete books[id];
+  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";coverData="";showCoverPrev();toast("បានបន្ថែម");goHome()}else delete books[id];
 }
 $("file").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{$("paste").value=r.result;if(!$("newTitle").value)$("newTitle").value=f.name.replace(/\.txt$/i,"");toast("បានអានឯកសារ សូមចុច «បន្ថែមរឿង»")};
   r.readAsText(f,"UTF-8");
 };
-function delBook(id){if(confirm("លុបរឿងនេះ?")){delete books[id];delete pos[id];save("nv_books",books);save("nv_pos",pos);showLib()}}
+function delBook(id){if(confirm("លុបរឿងនេះ?")){delete books[id];delete pos[id];save("nv_books",books);save("nv_pos",pos);render({v:"lib"})}}
 function openBook(id,f){cur=id;const p=pos[id];openCh(p?p.ch:0,p?p.sc:0,f)}
 function openCh(i,sc,f){
   const b=books[cur];ch=Math.max(0,Math.min(i,b.chapters.length-1));
@@ -216,12 +216,37 @@ function openCh(i,sc,f){
   show("reader");window.scrollTo(0,sc||0);if(f)$("chTitle").focus({preventScroll:true});
   pos[cur]={ch,sc:sc||0};save("nv_pos",pos);
 }
-function go(d){openCh(ch+d,0,true)}
+function go(d){toReader(ch+d)}
 const PS=50;let bpage=0;
+/* ---- ការរុករក និងប៊ូតុងថយក្រោយ ---- */
+let curView="lib",skip=0,menuOpen=false,pageOverride=null;
+function render(st){
+  st=st||{v:"lib"};curView=st.v;
+  if(st.v==="reader"){cur=st.id;const p=pos[st.id];openCh(st.ch,st.sc!=null?st.sc:(p&&p.ch===st.ch?p.sc:0),st.f)}
+  else if(st.v==="book"){cur=st.id;vBook()}
+  else if(st.v==="addch"){cur=st.id;vAddCh()}
+  else if(st.v==="add")vAdd();
+  else vLib();
+}
+function push(st){st.d=(history.state&&history.state.d||0)+1;history.pushState(st,"");render(st)}
+function replace(st){st.d=(history.state&&history.state.d)||0;history.replaceState(st,"");render(st)}
+function goHome(){const d=(history.state&&history.state.d)||0;if(d>0)history.go(-d);else render({v:"lib"})}
+function showLib(){goHome()}
+function showAdd(){push({v:"add"})}
+function showBook(id){push({v:"book",id:id||cur})}
+function showAddCh(){push({v:"addch",id:cur})}
+function backToBook(){if((history.state&&history.state.d||0)>=1)history.back();else push({v:"book",id:cur})}
+function toReader(i,sc){const st={v:"reader",id:cur,ch:i,sc:sc||0,f:true};if(curView==="reader")replace(st);else push(st)}
+function dismissMenu(){menuOpen=false;$("rangeMenu").classList.add("hide")}
+window.addEventListener("popstate",e=>{
+  if(skip>0){skip--;return}
+  if(menuOpen){dismissMenu();const r=$("rangeBtn");if(r)r.focus();return}
+  render(e.state);
+});
 function head(t){$("title").textContent=t;$("title").focus({preventScroll:true});window.scrollTo(0,0)}
-function showBook(id){
-  if(id)cur=id;saveScroll();const p=pos[cur];
-  bpage=p?Math.floor(p.ch/PS):0;renderBook();show("book");
+function vBook(){
+  saveScroll();const p=pos[cur];
+  bpage=pageOverride!=null?pageOverride:(p?Math.floor(p.ch/PS):0);pageOverride=null;renderBook();show("book");
   $("title").textContent="ព័ត៌មានរឿង";$("btitle").focus({preventScroll:true});window.scrollTo(0,0);
 }
 function renderBook(){
@@ -230,7 +255,7 @@ function renderBook(){
   $("bcover").innerHTML=covHtml(b);$("btitle").textContent=b.title;
   $("bbadge").innerHTML=`<span class="bl">ជំពូក</span> <span class="bn">${kh(n)}</span>`;
   const s0=bpage*PS,e0=Math.min(n,s0+PS);let h="";
-  for(let i=s0;i<e0;i++){const c=p&&p.ch===i;h+=`<button class="chb${c?" cur":""}"${c?' aria-current="true"':""} onclick="openCh(${i},0,true)">${esc(b.chapters[i].t)}</button>`}
+  for(let i=s0;i<e0;i++){const c=p&&p.ch===i;h+=`<button class="chb${c?" cur":""}"${c?' aria-current="true"':""} onclick="toReader(${i})">${esc(b.chapters[i].t)}</button>`}
   $("chgrid").innerHTML=h;
   let g="";const set=new Set([0,T-1,bpage-1,bpage,bpage+1]);let last=-1;
   [...set].filter(x=>x>=0&&x<T).sort((a,c)=>a-c).forEach(x=>{
@@ -247,12 +272,12 @@ function gotoPage(k){
 function openRange(){
   const n=books[cur].chapters.length,T=Math.ceil(n/PS);let h="";
   for(let k=0;k<T;k++){const a=k*PS+1,z=Math.min(n,(k+1)*PS);h+=`<button class="rg${k===bpage?" on":""}" aria-label="ជំពូក ${kh(a)} ដល់ ${kh(z)}" onclick="pickRange(${k})">${kh(a)}–${kh(z)}</button>`}
-  $("rangeList").innerHTML=h;$("rangeMenu").classList.remove("hide");$("rangeH").focus();
+  $("rangeList").innerHTML=h;history.pushState({v:"menu",d:(history.state&&history.state.d||0)+1},"");menuOpen=true;$("rangeMenu").classList.remove("hide");$("rangeH").focus();
 }
-function closeRange(){$("rangeMenu").classList.add("hide");const r=$("rangeBtn");if(r)r.focus()}
-function pickRange(k){$("rangeMenu").classList.add("hide");gotoPage(k)}
-function readBook(){const p=pos[cur];openCh(p?p.ch:0,p?p.sc:0,true)}
-function showAddCh(){show("addch");head("បន្ថែមជំពូក")}
+function closeRange(){if(menuOpen){dismissMenu();skip++;history.back()}const r=$("rangeBtn");if(r)r.focus()}
+function pickRange(k){if(menuOpen){dismissMenu();skip++;history.back()}gotoPage(k)}
+function readBook(){const p=pos[cur];toReader(p?p.ch:0,p?p.sc:0)}
+function vAddCh(){show("addch");head("បន្ថែមជំពូក")}
 function addChapters(){
   const t=$("chText").value.trim();if(!t)return toast("សូមដាក់អត្ថបទជាមុន");
   const b=books[cur],old=b.chapters.length;
@@ -260,8 +285,7 @@ function addChapters(){
   b.chapters.push(...add);
   if(save("nv_books",books)){
     $("chText").value="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
-    bpage=Math.floor(old/PS);renderBook();show("book");
-    $("title").textContent="ព័ត៌មានរឿង";$("btitle").focus({preventScroll:true});window.scrollTo(0,0);
+    pageOverride=Math.floor(old/PS);history.back();
   }else b.chapters.length=old;
 }
 function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
@@ -277,8 +301,16 @@ function copyCh(){
 }
 if(load("nv_light",false))document.body.classList.add("light");
 // បើកឡើងវិញ ទៅកន្លែងដែលបានឈប់ដោយស្វ័យប្រវត្តិ
-(function(){const last=load("nv_last",null);window.addEventListener("pagehide",()=>save("nv_last",cur));
- if(last&&books[last])openBook(last);else showLib()})();
+(function(){
+ window.addEventListener("pagehide",()=>save("nv_last",cur));
+ const last=load("nv_last",null);
+ history.replaceState({v:"lib",d:0},"");
+ if(last&&books[last]){
+  history.pushState({v:"book",id:last,d:1},"");
+  const p=pos[last],st={v:"reader",id:last,ch:p?p.ch:0,sc:p?p.sc:0,f:false,d:2};
+  history.pushState(st,"");render(st);
+ }else render({v:"lib",d:0});
+})();
 </script>
 </body>
 </html>
