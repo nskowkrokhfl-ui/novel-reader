@@ -91,7 +91,7 @@ small{color:var(--mut)}
 </header>
 <main>
  <!-- បណ្ណាល័យ -->
- <section id="lib">
+ <section id="lib" class="hide">
   <h3>រឿងរបស់ខ្ញុំ</h3>
   <div id="books"></div>
   <button class="fab" aria-label="បន្ថែមរឿង" onclick="showAdd()">+</button>
@@ -164,16 +164,48 @@ small{color:var(--mut)}
 <div id="rangeMenu" class="ov hide" role="dialog" aria-modal="true" aria-label="ជ្រើសផ្នែកជំពូក" onclick="if(event.target===this)closeRange()">
  <div class="sheet"><h3 id="rangeH" tabindex="-1">ជ្រើសផ្នែកជំពូក</h3><div id="rangeList"></div><button class="g" style="width:100%" onclick="closeRange()">បិទ</button></div>
 </div>
+<div id="busy" class="ov hide" style="align-items:center" role="status" aria-live="polite"><div class="sheet" style="border-radius:12px;text-align:center"><p id="busyT" style="margin:0;font-size:18px"></p></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id);
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
-let books=load("nv_books",{}), pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
+let books={}, pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
 function show(id){["lib","empty","add","book","addch","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const KH="០១២៣៤៥៦៧៨៩";function kh(n){return String(n).replace(/\d/g,d=>KH[d])}
+/* ---- កន្លែងផ្ទុកទិន្នន័យ (IndexedDB) ---- */
+let db=null;
+const tick=()=>new Promise(r=>setTimeout(r,30));
+function busy(t){$("busyT").textContent=t;$("busy").classList.remove("hide")}
+function idle(){$("busy").classList.add("hide")}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("novel",1);r.onupgradeneeded=()=>{r.result.createObjectStore("books",{keyPath:"id"});r.result.createObjectStore("chapters")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function done(t){return new Promise((res,rej)=>{t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))})}
+function dbAll(){return new Promise((res,rej)=>{const r=db.transaction("books").objectStore("books").getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbGetChapter(id,i){return new Promise((res,rej)=>{const r=db.transaction("chapters").objectStore("chapters").get([id,i]);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbPutMeta(m){const t=db.transaction("books","readwrite");t.objectStore("books").put(m);return done(t)}
+async function dbPutChapters(id,start,arr,prog){
+  for(let k=0;k<arr.length;k+=200){
+    const t=db.transaction("chapters","readwrite"),st=t.objectStore("chapters");
+    for(let j=k;j<Math.min(arr.length,k+200);j++)st.put(arr[j],[id,start+j]);
+    await done(t);if(prog){prog(Math.min(arr.length,k+200),arr.length);await tick()}
+  }
+}
+function dbDelFrom(id,from){const t=db.transaction("chapters","readwrite");t.objectStore("chapters").delete(IDBKeyRange.bound([id,from],[id,Infinity]));return done(t)}
+function dbDelBook(id){const t=db.transaction(["books","chapters"],"readwrite");t.objectStore("books").delete(id);t.objectStore("chapters").delete(IDBKeyRange.bound([id,0],[id,Infinity]));return done(t)}
+async function migrate(){
+  const old=load("nv_books",null);
+  if(!old||!Object.keys(old).length)return;
+  busy("កំពុងផ្ទេររឿងទៅកន្លែងផ្ទុកថ្មី...");await tick();
+  for(const id of Object.keys(old)){
+    const b=old[id];
+    await dbPutChapters(id,0,b.chapters.map(c=>c.c));
+    await dbPutMeta({id,title:b.title,cover:b.cover||"",titles:b.chapters.map(c=>c.t)});
+  }
+  try{localStorage.removeItem("nv_books")}catch(e){}
+  idle();
+}
 let coverData="";
 function showCoverPrev(){const b=$("coverBtn");if(coverData){b.innerHTML="";const i=document.createElement("img");i.className="cov";i.alt="";i.src=coverData;b.appendChild(i);b.setAttribute("aria-label","រូបគម្របត្រូវបានជ្រើស ចុចដើម្បីប្តូរ")}else{b.innerHTML="+<br><small>រូបគម្រប</small>";b.setAttribute("aria-label","ជ្រើសរូបគម្រប")}}
 $("coverFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=450,H=600,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);coverData=c.toDataURL("image/jpeg",.85);showCoverPrev();toast("បានជ្រើសរូបគម្រប")};im.onerror=()=>toast("រូបភាពនេះបើកមិនបាន");im.src=r.result};r.readAsDataURL(f);e.target.value=""};
@@ -182,7 +214,7 @@ function vAdd(){saveScroll();show("add");$("title").textContent="បន្ថែ
 function vLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].chapters.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].titles.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
 function split(text,def){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
@@ -194,26 +226,40 @@ function split(text,def){
   out.forEach(x=>x.c=x.c.trim());
   return out.filter(x=>x.c||x.t);
 }
-function addBook(){
+async function addBook(){
   const text=$("paste").value.trim(), title=$("newTitle").value.trim()||"រឿងថ្មី";
   if(!text)return toast("សូមដាក់អត្ថបទជាមុន");
-  const id="b"+Date.now();books[id]={title,cover:coverData,chapters:split(text)};
-  if(save("nv_books",books)){$("paste").value="";$("newTitle").value="";coverData="";showCoverPrev();toast("បានបន្ថែម");goHome()}else delete books[id];
+  busy("កំពុងបំបែកជំពូក...");await tick();
+  const chs=split(text),id="b"+Date.now();
+  try{
+    await dbPutChapters(id,0,chs.map(c=>c.c),(d,n)=>busy("កំពុងរក្សាទុក "+kh(d)+" / "+kh(n)+" ជំពូក..."));
+    const meta={id,title,cover:coverData,titles:chs.map(c=>c.t)};
+    await dbPutMeta(meta);books[id]=meta;
+  }catch(e){try{await dbDelBook(id)}catch(x){}idle();return toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន")}
+  idle();$("paste").value="";$("newTitle").value="";coverData="";showCoverPrev();toast("បានបន្ថែម");goHome();
 }
 $("file").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{$("paste").value=r.result;if(!$("newTitle").value)$("newTitle").value=f.name.replace(/\.txt$/i,"");toast("បានអានឯកសារ សូមចុច «បន្ថែមរឿង»")};
   r.readAsText(f,"UTF-8");
 };
-function delBook(id){if(confirm("លុបរឿងនេះ?")){delete books[id];delete pos[id];save("nv_books",books);save("nv_pos",pos);render({v:"lib"})}}
-function openBook(id,f){cur=id;const p=pos[id];openCh(p?p.ch:0,p?p.sc:0,f)}
-function openCh(i,sc,f){
-  const b=books[cur];ch=Math.max(0,Math.min(i,b.chapters.length-1));
-  const c=b.chapters[ch];
-  $("title").textContent=b.title;$("chTitle").textContent=c.t;
-  const T=$("text");T.textContent="";c.c.split(/\n+/).forEach(l=>{if(l.trim()){const q=document.createElement("p");q.textContent=l;T.appendChild(q)}});T.style.fontSize=size+"px";
-  $("prev").disabled=ch===0;$("next").disabled=ch===b.chapters.length-1;
-  show("reader");window.scrollTo(0,sc||0);if(f)$("chTitle").focus({preventScroll:true});
+async function delBook(id){
+  if(!confirm("លុបរឿងនេះ?"))return;
+  try{await dbDelBook(id)}catch(e){return toast("លុបមិនបាន")}
+  delete books[id];delete pos[id];save("nv_pos",pos);render({v:"lib"});
+}
+let chapTok=0,curChap=null;
+async function openCh(i,sc,f){
+  const b=books[cur];ch=Math.max(0,Math.min(i,b.titles.length-1));
+  const tok=++chapTok;curChap=null;
+  $("title").textContent=b.title;$("chTitle").textContent=b.titles[ch];$("text").textContent="";
+  $("prev").disabled=ch===0;$("next").disabled=ch===b.titles.length-1;
+  show("reader");
+  let body="";try{body=(await dbGetChapter(cur,ch))||""}catch(e){}
+  if(tok!==chapTok)return;
+  curChap={t:b.titles[ch],c:body};
+  const T=$("text");body.split(/\n+/).forEach(l=>{if(l.trim()){const q=document.createElement("p");q.textContent=l;T.appendChild(q)}});T.style.fontSize=size+"px";
+  window.scrollTo(0,sc||0);if(f)$("chTitle").focus({preventScroll:true});
   pos[cur]={ch,sc:sc||0};save("nv_pos",pos);
 }
 function go(d){toReader(ch+d)}
@@ -250,12 +296,12 @@ function vBook(){
   $("title").textContent="ព័ត៌មានរឿង";$("btitle").focus({preventScroll:true});window.scrollTo(0,0);
 }
 function renderBook(){
-  const b=books[cur],n=b.chapters.length,T=Math.max(1,Math.ceil(n/PS)),p=pos[cur];
+  const b=books[cur],n=b.titles.length,T=Math.max(1,Math.ceil(n/PS)),p=pos[cur];
   bpage=Math.max(0,Math.min(bpage,T-1));
   $("bcover").innerHTML=covHtml(b);$("btitle").textContent=b.title;
   $("bbadge").innerHTML=`<span class="bl">ជំពូក</span> <span class="bn">${kh(n)}</span>`;
   const s0=bpage*PS,e0=Math.min(n,s0+PS);let h="";
-  for(let i=s0;i<e0;i++){const c=p&&p.ch===i;h+=`<button class="chb${c?" cur":""}"${c?' aria-current="true"':""} onclick="toReader(${i})">${esc(b.chapters[i].t)}</button>`}
+  for(let i=s0;i<e0;i++){const c=p&&p.ch===i;h+=`<button class="chb${c?" cur":""}"${c?' aria-current="true"':""} onclick="toReader(${i})">${esc(b.titles[i])}</button>`}
   $("chgrid").innerHTML=h;
   let g="";const set=new Set([0,T-1,bpage-1,bpage,bpage+1]);let last=-1;
   [...set].filter(x=>x>=0&&x<T).sort((a,c)=>a-c).forEach(x=>{
@@ -270,7 +316,7 @@ function gotoPage(k){
   const f=$("chgrid").firstElementChild;if(f){f.focus({preventScroll:true});if(f.scrollIntoView)f.scrollIntoView({block:"start"})}
 }
 function openRange(){
-  const n=books[cur].chapters.length,T=Math.ceil(n/PS);let h="";
+  const n=books[cur].titles.length,T=Math.ceil(n/PS);let h="";
   for(let k=0;k<T;k++){const a=k*PS+1,z=Math.min(n,(k+1)*PS);h+=`<button class="rg${k===bpage?" on":""}" aria-label="ជំពូក ${kh(a)} ដល់ ${kh(z)}" onclick="pickRange(${k})">${kh(a)}–${kh(z)}</button>`}
   $("rangeList").innerHTML=h;history.pushState({v:"menu",d:(history.state&&history.state.d||0)+1},"");menuOpen=true;$("rangeMenu").classList.remove("hide");$("rangeH").focus();
 }
@@ -278,15 +324,18 @@ function closeRange(){if(menuOpen){dismissMenu();skip++;history.back()}const r=$
 function pickRange(k){if(menuOpen){dismissMenu();skip++;history.back()}gotoPage(k)}
 function readBook(){const p=pos[cur];toReader(p?p.ch:0,p?p.sc:0)}
 function vAddCh(){show("addch");head("បន្ថែមជំពូក")}
-function addChapters(){
+async function addChapters(){
   const t=$("chText").value.trim();if(!t)return toast("សូមដាក់អត្ថបទជាមុន");
-  const b=books[cur],old=b.chapters.length;
+  const b=books[cur],old=b.titles.length;
+  busy("កំពុងបន្ថែមជំពូក...");await tick();
   const add=split(t,"ជំពូក "+kh(old+1));
-  b.chapters.push(...add);
-  if(save("nv_books",books)){
-    $("chText").value="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
-    pageOverride=Math.floor(old/PS);history.back();
-  }else b.chapters.length=old;
+  try{
+    await dbPutChapters(cur,old,add.map(c=>c.c));
+    const nm=Object.assign({},b,{titles:b.titles.concat(add.map(c=>c.t))});
+    await dbPutMeta(nm);books[cur]=nm;
+  }catch(e){try{await dbDelFrom(cur,old)}catch(x){}idle();return toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន")}
+  idle();$("chText").value="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
+  pageOverride=Math.floor(old/PS);history.back();
 }
 function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
 let tm;window.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(saveScroll,400)});
@@ -294,7 +343,7 @@ document.addEventListener("visibilitychange",saveScroll);window.addEventListener
 function fs(d){size=Math.max(14,Math.min(34,size+d*2));save("nv_size",size);$("text").style.fontSize=size+"px"}
 function toggleDark(){document.body.classList.toggle("light");save("nv_light",document.body.classList.contains("light"))}
 function copyCh(){
-  const t=books[cur].chapters[ch];const s=t.t+"\n\n"+t.c;
+  const t=curChap;if(!t)return toast("សូមរង់ចាំបន្តិច");const s=t.t+"\n\n"+t.c;
   const ok=()=>toast("បានចម្លងរួចរាល់");
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,fb);else fb();
   function fb(){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("ចម្លងមិនបាន")}a.remove()}
@@ -311,7 +360,13 @@ if(load("nv_light",false))document.body.classList.add("light");
     if(d>0)history.back();else A.exitApp();
   });
 })();
-(function(){
+(async function init(){
+ try{db=await idb()}catch(e){toast("កន្លែងផ្ទុកទិន្នន័យមិនអាចបើកបាន")}
+ if(db){
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ try{await migrate()}catch(e){idle();toast("ផ្ទេររឿងមិនបានសម្រេច")}
+ try{const all=await dbAll();all.sort((a,b)=>a.id<b.id?-1:1);books={};all.forEach(b=>books[b.id]=b)}catch(e){}
+ }
  window.addEventListener("pagehide",()=>save("nv_last",cur));
  const last=load("nv_last",null);
  history.replaceState({v:"lib",d:0},"");
