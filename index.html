@@ -56,6 +56,27 @@ small{color:var(--mut)}
 .bl,.bn{display:inline-block;font-size:15px;line-height:1.8}
 .bl{background:#f5c16c;color:#2b1d00;padding:0 10px;font-weight:700;border-radius:5px 0 0 5px}
 .bn{background:#0f5f45;color:#d1fae5;padding:0 12px;border-radius:0 5px 5px 0}
+.bhead{display:flex;flex-direction:column;margin:6px 0 18px}
+#bcover{align-self:center;margin-bottom:18px}
+#bcover .cov{width:165px;height:220px;border-radius:4px}
+#bcover .cov.def{font-size:72px}
+.bhead h2{margin:0 0 10px;color:var(--act);font-size:28px;line-height:1.4;overflow-wrap:anywhere}
+.startbtn{width:100%;min-height:60px;padding:14px;font-size:20px;font-weight:700;border-radius:14px;box-shadow:0 6px 22px rgba(16,185,129,.3)}
+.chhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:28px 0 14px;border-bottom:1px solid var(--bd)}
+.chhead h3{margin:0;padding:0 2px 8px;border-bottom:3px solid var(--ac);margin-bottom:-1px;font-size:20px}
+.chhead button{margin-bottom:8px}
+.chgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chb{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;text-align:left;padding:8px 12px;font-size:15px;line-height:1.5;min-height:56px;display:flex;align-items:center;overflow-wrap:anywhere}
+.chb.cur{border:1.5px solid var(--ac);background:var(--acs);color:var(--act)}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:18px 0}
+.pn{min-width:44px;padding:8px 10px;background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.pn.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.dots{color:var(--mut)}
+.ov{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border:1px solid var(--bd);border-radius:12px 12px 0 0;width:100%;max-width:700px;max-height:70vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#rangeList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.rg{background:var(--card);color:var(--fg);border:1px solid var(--bd)}.rg.on{border-color:var(--ac);color:var(--act);background:var(--acs)}
+#chText{height:300px}
 .ctr{text-align:center}
 .hide{display:none}
 </style>
@@ -113,20 +134,36 @@ small{color:var(--mut)}
   <p class="ctr"><button onclick="addBook()">បន្ថែមរឿង</button></p>
   <small>កម្មវិធីនឹងបំបែកជំពូកដោយស្វ័យប្រវត្តិ ពេលឃើញបន្ទាត់ដែលចាប់ផ្ដើមដោយពាក្យ «ជំពូក» ឬ «Chapter»។</small>
  </section>
- <!-- បញ្ជីជំពូក -->
- <section id="toc" class="hide"><h2 id="tocH" tabindex="-1">បញ្ជីជំពូក</h2><div id="tocList"></div></section>
+ <!-- ទំព័ររឿង -->
+ <section id="book" class="hide">
+  <div class="bhead"><div id="bcover"></div><div><h2 id="btitle" tabindex="-1"></h2><p class="bg" id="bbadge"></p></div></div>
+  <button class="startbtn" onclick="readBook()">ចាប់ផ្ដើមអាន</button>
+  <div class="chhead"><h3>ជំពូក</h3><button class="g" onclick="showAddCh()">បន្ថែមជំពូកថ្មី</button></div>
+  <div id="chgrid" class="chgrid"></div>
+  <nav id="pager" class="pager" aria-label="ទំព័រជំពូក"></nav>
+ </section>
+ <!-- បន្ថែមជំពូក -->
+ <section id="addch" class="hide">
+  <h3>បន្ថែមជំពូកថ្មី</h3>
+  <textarea id="chText" aria-label="អត្ថបទជំពូក" placeholder="ដាក់អត្ថបទជំពូកនៅទីនេះ..."></textarea>
+  <p class="ctr"><button onclick="addChapters()">បន្ថែម</button></p>
+  <small>កម្មវិធីនឹងបំបែកជំពូកដោយស្វ័យប្រវត្តិ ពេលឃើញបន្ទាត់ដែលចាប់ផ្តើមដោយពាក្យ «ជំពូក» ឬ «Chapter»។ បើអត្ថបទគ្មានចំណងជើងជំពូក វានឹងត្រូវដាក់ជាជំពូកបន្ទាប់ដោយស្វ័យប្រវត្តិ។</small>
+ </section>
  <!-- អាន -->
  <section id="reader" class="hide">
   <h2 id="chTitle" tabindex="-1"></h2>
   <div id="text"></div>
   <nav class="nav" aria-label="ការរុករកជំពូក">
    <button id="prev" class="g" aria-label="ជំពូកមុន" onclick="go(-1)">« ជំពូកមុន</button>
-   <button class="g" aria-label="បញ្ជីជំពូក" onclick="showToc()">បញ្ជី</button>
+   <button class="g" aria-label="បញ្ជីជំពូក" onclick="showBook()">បញ្ជី</button>
    <button id="next" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់ »</button>
   </nav>
   <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
  </section>
 </main>
+<div id="rangeMenu" class="ov hide" role="dialog" aria-modal="true" aria-label="ជ្រើសផ្នែកជំពូក" onclick="if(event.target===this)closeRange()">
+ <div class="sheet"><h3 id="rangeH" tabindex="-1">ជ្រើសផ្នែកជំពូក</h3><div id="rangeList"></div><button class="g" style="width:100%" onclick="closeRange()">បិទ</button></div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -134,7 +171,7 @@ function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
 let books=load("nv_books",{}), pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
-function show(id){["lib","empty","add","toc","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){["lib","empty","add","book","addch","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const KH="០១២៣៤៥៦៧៨៩";function kh(n){return String(n).replace(/\d/g,d=>KH[d])}
 let coverData="";
@@ -145,14 +182,14 @@ function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថ
 function showLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="openBook('${id}',true)"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="openBook('${id}',true)">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].chapters.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].chapters.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
-function split(text){
+function split(text,def){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
   const re=/^\s*(ជំពូក|chapter)/i;
   for(const l of lines){
     if(re.test(l)&&l.length<120){c={t:l.trim(),c:""};out.push(c)}
-    else{if(!c){c={t:"ការចាប់ផ្ដើម",c:""};out.push(c)}c.c+=l+"\n"}
+    else{if(!c){c={t:def||"ការចាប់ផ្ដើម",c:""};out.push(c)}c.c+=l+"\n"}
   }
   out.forEach(x=>x.c=x.c.trim());
   return out.filter(x=>x.c||x.t);
@@ -180,10 +217,52 @@ function openCh(i,sc,f){
   pos[cur]={ch,sc:sc||0};save("nv_pos",pos);
 }
 function go(d){openCh(ch+d,0,true)}
-function showToc(){
-  saveScroll();const b=books[cur];show("toc");$("tocH").focus({preventScroll:true});
-  $("tocList").innerHTML=b.chapters.map((c,i)=>`<button class="item ${i===ch?"cur":""}" ${i===ch?'aria-current="true"':''} onclick="openCh(${i},0,true)">${esc(c.t)}</button>`).join("");
-  setTimeout(()=>{const e=document.querySelector(".item.cur");if(e)e.scrollIntoView({block:"center"})},50);
+const PS=50;let bpage=0;
+function head(t){$("title").textContent=t;$("title").focus({preventScroll:true});window.scrollTo(0,0)}
+function showBook(id){
+  if(id)cur=id;saveScroll();const p=pos[cur];
+  bpage=p?Math.floor(p.ch/PS):0;renderBook();show("book");
+  $("title").textContent="ព័ត៌មានរឿង";$("btitle").focus({preventScroll:true});window.scrollTo(0,0);
+}
+function renderBook(){
+  const b=books[cur],n=b.chapters.length,T=Math.max(1,Math.ceil(n/PS)),p=pos[cur];
+  bpage=Math.max(0,Math.min(bpage,T-1));
+  $("bcover").innerHTML=covHtml(b);$("btitle").textContent=b.title;
+  $("bbadge").innerHTML=`<span class="bl">ជំពូក</span> <span class="bn">${kh(n)}</span>`;
+  const s0=bpage*PS,e0=Math.min(n,s0+PS);let h="";
+  for(let i=s0;i<e0;i++){const c=p&&p.ch===i;h+=`<button class="chb${c?" cur":""}"${c?' aria-current="true"':""} onclick="openCh(${i},0,true)">${esc(b.chapters[i].t)}</button>`}
+  $("chgrid").innerHTML=h;
+  let g="";const set=new Set([0,T-1,bpage-1,bpage,bpage+1]);let last=-1;
+  [...set].filter(x=>x>=0&&x<T).sort((a,c)=>a-c).forEach(x=>{
+    if(last>=0&&x-last>1)g+=`<span class="dots" aria-hidden="true">…</span>`;
+    g+=`<button class="pn${x===bpage?" on":""}"${x===bpage?' aria-current="page"':""} aria-label="ទំព័រ ${kh(x+1)}" onclick="gotoPage(${x})">${kh(x+1)}</button>`;last=x});
+  if(bpage<T-1)g+=`<button class="g" onclick="gotoPage(${bpage+1})">បន្ទាប់</button>`;
+  g+=`<button class="g" id="rangeBtn" aria-label="ជ្រើសផ្នែកជំពូក" onclick="openRange()">▾</button>`;
+  $("pager").innerHTML=g;$("pager").classList.toggle("hide",T<2);
+}
+function gotoPage(k){
+  bpage=k;renderBook();
+  const f=$("chgrid").firstElementChild;if(f){f.focus({preventScroll:true});if(f.scrollIntoView)f.scrollIntoView({block:"start"})}
+}
+function openRange(){
+  const n=books[cur].chapters.length,T=Math.ceil(n/PS);let h="";
+  for(let k=0;k<T;k++){const a=k*PS+1,z=Math.min(n,(k+1)*PS);h+=`<button class="rg${k===bpage?" on":""}" aria-label="ជំពូក ${kh(a)} ដល់ ${kh(z)}" onclick="pickRange(${k})">${kh(a)}–${kh(z)}</button>`}
+  $("rangeList").innerHTML=h;$("rangeMenu").classList.remove("hide");$("rangeH").focus();
+}
+function closeRange(){$("rangeMenu").classList.add("hide");const r=$("rangeBtn");if(r)r.focus()}
+function pickRange(k){$("rangeMenu").classList.add("hide");gotoPage(k)}
+function readBook(){const p=pos[cur];openCh(p?p.ch:0,p?p.sc:0,true)}
+function showAddCh(){show("addch");head("បន្ថែមជំពូក")}
+function addChapters(){
+  const t=$("chText").value.trim();if(!t)return toast("សូមដាក់អត្ថបទជាមុន");
+  const b=books[cur],old=b.chapters.length;
+  const add=split(t,"ជំពូក "+kh(old+1));
+  b.chapters.push(...add);
+  if(save("nv_books",books)){
+    $("chText").value="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
+    bpage=Math.floor(old/PS);renderBook();show("book");
+    $("title").textContent="ព័ត៌មានរឿង";$("btitle").focus({preventScroll:true});window.scrollTo(0,0);
+  }else b.chapters.length=old;
 }
 function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
 let tm;window.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(saveScroll,400)});
