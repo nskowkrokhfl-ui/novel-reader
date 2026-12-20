@@ -46,11 +46,16 @@ small{color:var(--mut)}
 .tx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;padding-bottom:34px}
 .tx b{font-size:20px;line-height:1.5;overflow-wrap:anywhere}
 .tx small{font-size:14px}
-.bk{position:relative;margin:12px 0}.bk .item{margin:0;padding:14px;border-radius:6px}
-.del{border-radius:5px;position:absolute;right:12px;bottom:12px;min-height:40px;padding:2px 16px;font-size:14px}
-.bg{align-self:flex-start;display:inline-flex;font-size:15px;line-height:1.8;border-radius:5px;overflow:hidden}
-.bl{background:#f5c16c;color:#2b1d00;padding:0 10px;font-weight:700}
-.bn{background:#0f5f45;color:#d1fae5;padding:0 12px}
+.bk{position:relative;margin:12px 0;background:var(--card);border:1px solid var(--bd);border-radius:6px}
+.hit{position:absolute;inset:0;width:100%;min-height:0;padding:0;background:transparent;border-radius:6px;z-index:0}
+.bk .card{position:relative;z-index:1;pointer-events:none;padding:14px}.bk .card button{pointer-events:auto}
+.ttl{background:none;color:var(--act);padding:0;min-height:0;text-align:left;font-size:20px;line-height:1.5;font-weight:700;overflow-wrap:anywhere;border-radius:4px}
+.tx p{margin:0}.pg{font-size:14px;color:var(--mut);line-height:1.7}
+.del{z-index:2;border-radius:5px;position:absolute;right:12px;bottom:12px;min-height:40px;padding:2px 16px;font-size:14px}
+.bg{align-self:flex-start;font-size:0}
+.bl,.bn{display:inline-block;font-size:15px;line-height:1.8}
+.bl{background:#f5c16c;color:#2b1d00;padding:0 10px;font-weight:700;border-radius:5px 0 0 5px}
+.bn{background:#0f5f45;color:#d1fae5;padding:0 12px;border-radius:0 5px 5px 0}
 .hide{display:none}
 </style>
 </head>
@@ -139,7 +144,7 @@ function showAdd(){saveScroll();show("add");$("title").textContent="បន្ថ
 function showLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="item card" onclick="openBook('${id}',true)">${covHtml(books[id])}<span class="tx"><b>${esc(books[id].title)}</b><span class="bg"><span class="bl">ជំពូក</span><span class="bn">${kh(books[id].chapters.length)}</span></span>${p?`<small>អានដល់ជំពូក ${kh(p.ch+1)}</small>`:""}</span></button><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="openBook('${id}',true)"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="openBook('${id}',true)">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].chapters.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
 function split(text){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
