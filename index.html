@@ -301,6 +301,16 @@ function copyCh(){
 }
 if(load("nv_light",false))document.body.classList.add("light");
 // បើកឡើងវិញ ទៅកន្លែងដែលបានឈប់ដោយស្វ័យប្រវត្តិ
+/* ប៊ូតុងថយក្រោយរបស់ Android (តាមរយៈ @capacitor/app) */
+(function(){
+  const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+  if(!A||!A.addListener)return;
+  A.addListener("backButton",()=>{
+    if(menuOpen){closeRange();return}
+    const d=(history.state&&history.state.d)||0;
+    if(d>0)history.back();else A.exitApp();
+  });
+})();
 (function(){
  window.addEventListener("pagehide",()=>save("nv_last",cur));
  const last=load("nv_last",null);
