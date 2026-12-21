@@ -51,7 +51,7 @@ small{color:var(--mut)}
 .coverbtn .cov{width:100%;height:100%;border-radius:0}
 .cov.def{background:#0f9f6e;border-left:7px solid #0b7f58;color:#00140c;font-size:46px;font-weight:700;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1}
 .card{display:flex;gap:14px;align-items:flex-start}
-.tx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;padding-bottom:34px}
+.tx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;padding-bottom:0}
 .tx b{font-size:20px;line-height:1.5;overflow-wrap:anywhere}
 .tx small{font-size:14px}
 .bk{position:relative;margin:12px 0;background:var(--card);border:1px solid var(--bd);border-radius:6px}
@@ -90,6 +90,10 @@ small{color:var(--mut)}
 .nextbtn{min-width:230px;min-height:56px;padding:0 38px;border-radius:999px;background:linear-gradient(90deg,#4b9cf8,#2149f6);color:#fff;font-size:18px;font-weight:700}
 .nextbtn:disabled{opacity:.35}
 hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
+.bscover{display:flex;gap:14px;align-items:flex-start}.bscover .cov{width:106px;height:141px}
+.bsbtns{flex:1;display:flex;flex-direction:column;gap:10px}
+.chhead2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.chhead2 h3{margin:0}
+.cnt{margin:2px 0;font-size:16px}.cnt b{color:var(--act);font-size:18px}.modes{margin:14px 0}.modes button{flex:1}
 .hide{display:none}
 </style>
 </head>
@@ -153,9 +157,16 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
  </section>
  <!-- បន្ថែមជំពូក -->
  <section id="addch" class="hide">
-  <h3>បន្ថែមជំពូកថ្មី</h3>
-  <textarea id="chText" aria-label="អត្ថបទជំពូក" placeholder="ដាក់អត្ថបទជំពូកនៅទីនេះ..."></textarea>
-  <p class="ctr"><button onclick="addChapters()">បន្ថែម</button></p>
+  <div class="chhead2"><h3>បន្ថែមជំពូកថ្មី</h3><button onclick="addChapters()">បន្ថែម</button></div>
+  <p class="cnt" id="cntTotal"></p>
+  <p class="cnt" id="cntNew" aria-live="polite"></p>
+  <div class="fsrow modes"><button class="pn on" id="mdT" aria-pressed="true" onclick="setMode('text')">ដាក់ជំពូក</button><button class="pn" id="mdF" aria-pressed="false" onclick="setMode('file')">ដាក់ឯកសារ .txt</button></div>
+  <div id="boxT"><textarea id="chText" aria-label="អត្ថបទជំពូក" placeholder="ដាក់អត្ថបទជំពូកនៅទីនេះ..."></textarea></div>
+  <div id="boxF" class="hide">
+   <button class="g" style="width:100%" onclick="document.getElementById('chFile').click()">ជ្រើសឯកសារ .txt</button>
+   <input type="file" id="chFile" accept=".txt,text/plain" class="hide">
+   <p id="fileInfo" class="muted"></p>
+  </div>
   <small>កម្មវិធីនឹងបំបែកជំពូកដោយស្វ័យប្រវត្តិ ពេលឃើញបន្ទាត់ដែលចាប់ផ្តើមដោយពាក្យ «ជំពូក» ឬ «Chapter»។ បើអត្ថបទគ្មានចំណងជើងជំពូក វានឹងត្រូវដាក់ជាជំពូកបន្ទាប់ដោយស្វ័យប្រវត្តិ។</small>
  </section>
  <!-- អាន -->
@@ -170,7 +181,27 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
   </nav>
   <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
  </section>
-<!-- ការកំណត់ -->
+<!-- ការកំណត់រឿង -->
+ <section id="bset" class="hide">
+  <h3>ការកំណត់រឿង</h3>
+  <div class="setcard">
+   <h4>ឈ្មោះរឿង</h4>
+   <input type="text" id="bsTitle" aria-label="ឈ្មោះរឿង">
+   <p class="ctr"><button onclick="saveTitle()">រក្សាទុកឈ្មោះ</button></p>
+  </div>
+  <div class="setcard">
+   <h4>រូបគម្រប</h4>
+   <div class="bscover"><div id="bsCov"></div>
+    <div class="bsbtns"><button onclick="document.getElementById('coverFile2').click()">ប្តូររូបគម្រប</button><button class="g" onclick="removeCover()">លុបរូបគម្រប</button></div></div>
+   <input type="file" id="coverFile2" accept="image/*" class="hide">
+  </div>
+  <div class="setcard">
+   <h4>លុបរឿង</h4>
+   <p class="muted" style="margin-top:0">ការលុបនឹងលុបជំពូកទាំងអស់របស់រឿងនេះ ហើយមិនអាចយកមកវិញបានទេ។</p>
+   <button class="d" style="width:100%" onclick="delCurBook()">លុបរឿងនេះ</button>
+  </div>
+ </section>
+ <!-- ការកំណត់ -->
  <section id="settings" class="hide">
   <h3>ការកំណត់</h3>
   <div class="setcard">
@@ -199,7 +230,7 @@ function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
 let books={}, pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
-function show(id){["lib","empty","add","book","addch","reader","settings","featall","featnew"].forEach(x=>$(x).classList.toggle("hide",x!==id));$("hdr").classList.toggle("hide",!["lib","empty","book"].includes(id));updDots()}
+function show(id){["lib","empty","add","book","addch","reader","settings","featall","featnew","bset"].forEach(x=>$(x).classList.toggle("hide",x!==id));$("hdr").classList.toggle("hide",!["lib","empty","book"].includes(id));$("setBtn").onclick=id==="book"?showBookSettings:showSettings;updDots()}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const KH="០១២៣៤៥៦៧៨៩";function kh(n){return String(n).replace(/\d/g,d=>KH[d])}
 /* ---- កន្លែងផ្ទុកទិន្នន័យ (IndexedDB) ---- */
@@ -241,7 +272,7 @@ function vAdd(){saveScroll();show("add");$("title").textContent="បន្ថែ
 function vLib(){
   saveScroll();show(Object.keys(books).length?"lib":"empty");$("title").textContent="បណ្ណាល័យ";$("title").focus({preventScroll:true});
   const ids=Object.keys(books);
-  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].titles.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div><button class="d del" aria-label="លុបរឿង ${esc(books[id].title)}" onclick="delBook('${id}')">លុប</button></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
+  $("books").innerHTML=ids.length?ids.map(id=>{const p=pos[id];return `<div class="bk"><button class="hit" aria-hidden="true" tabindex="-1" onclick="showBook('${id}')"></button><div class="card">${covHtml(books[id])}<div class="tx"><button class="ttl" onclick="showBook('${id}')">${esc(books[id].title)}</button><p class="bg"><span class="bl">ជំពូក</span> <span class="bn">${kh(books[id].titles.length)}</span></p>${p?`<p class="pg">អានដល់ជំពូក ${kh(p.ch+1)}</p>`:""}</div></div></div>`}).join(""):"<p>មិនទាន់មានរឿងទេ។</p>";
 }
 function split(text,def){
   const lines=text.replace(/\r/g,"").split("\n"),out=[];let c=null;
@@ -300,6 +331,7 @@ function render(st){
   else if(st.v==="addch"){cur=st.id;vAddCh()}
   else if(st.v==="add")vAdd();
   else if(st.v==="settings")vSettings();
+  else if(st.v==="bset")vBSet();
   else if(st.v==="featall")vFeat("all");
   else if(st.v==="featnew")vFeat("new");
   else vLib();
@@ -353,9 +385,9 @@ function openRange(){
 function closeRange(){if(menuOpen){dismissMenu();skip++;history.back()}const r=$("rangeBtn");if(r)r.focus()}
 function pickRange(k){if(menuOpen){dismissMenu();skip++;history.back()}gotoPage(k)}
 function readBook(){const p=pos[cur];toReader(p?p.ch:0,p?p.sc:0)}
-function vAddCh(){show("addch");head("បន្ថែមជំពូក")}
+function vAddCh(){show("addch");updCounts();head("បន្ថែមជំពូក")}
 async function addChapters(){
-  const t=$("chText").value.trim();if(!t)return toast("សូមដាក់អត្ថបទជាមុន");
+  const t=(chMode==="text"?$("chText").value:chFileText).trim();if(!t)return toast(chMode==="text"?"សូមដាក់អត្ថបទជាមុន":"សូមជ្រើសឯកសារជាមុន");
   const b=books[cur],old=b.titles.length;
   busy("កំពុងបន្ថែមជំពូក...");await tick();
   const add=split(t,"ជំពូក "+kh(old+1));
@@ -364,7 +396,7 @@ async function addChapters(){
     const nm=Object.assign({},b,{titles:b.titles.concat(add.map(c=>c.t))});
     await dbPutMeta(nm);books[cur]=nm;
   }catch(e){try{await dbDelFrom(cur,old)}catch(x){}idle();return toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន")}
-  idle();$("chText").value="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
+  idle();$("chText").value="";chFileText="";$("fileInfo").textContent="";toast("បានបន្ថែម "+kh(add.length)+" ជំពូក");
   pageOverride=Math.floor(old/PS);history.back();
 }
 function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
@@ -380,6 +412,8 @@ function syncSettings(){
 }
 /* បញ្ជីមុខងារ — v ជាលេខកំណែ។ មុខងារដែលមាន v ធំជាង nv_seen ត្រូវបានចាត់ទុកថាជា «មុខងារថ្មីៗ» រហូតដល់អ្នកបើកមើល */
 const FEATURES=[
+ {v:3,t:"ការកំណត់រឿង",d:"ប៊ូតុង ⚙ នៅទំព័ររឿង៖ ប្តូរឈ្មោះរឿង ប្តូរ ឬលុបរូបគម្រប និងលុបរឿង។ ប៊ូតុងលុបលើកាតត្រូវបានយកចេញ ដើម្បីកុំចុចខុស។"},
+ {v:3,t:"បន្ថែមជំពូក៖ អត្ថបទ ឬឯកសារ .txt",d:"ជ្រើសដាក់ជំពូកដោយចម្លងបិទភ្ជាប់ ឬដោយជ្រើសឯកសារ .txt។ បង្ហាញចំនួនជំពូកក្នុងរឿង និងចំនួនជំពូកដែលកំពុងដាក់។ ប៊ូតុង «បន្ថែម» នៅខាងលើស្តាំ។"},
  {v:2,t:"ការកំណត់",d:"ប៊ូតុងការកំណត់នៅជ្រុងខាងលើស្តាំ។ មានទំហំអក្សរ ពណ៌ងងឹត/ស្រាល បញ្ជីមុខងារទាំងអស់ និងមុខងារថ្មីៗ។"},
  {v:2,t:"កន្លែងផ្ទុករឿងធំ",d:"អាចផ្ទុករឿងវែងរាប់ពាន់ជំពូក និងរឿងច្រើន ដោយមិនពេញទំហំ។ កម្មវិធីបើកលឿន ព្រោះផ្ទុកតែជំពូកដែលកំពុងអាន។"},
  {v:1,t:"អានដោយគ្មានអ៊ីនធឺណិត",d:"រឿងទាំងអស់រក្សាទុកក្នុងទូរសព្ទ។ អានបានគ្រប់ពេល ទោះគ្មានអ៊ីនធឺណិត។"},
@@ -394,8 +428,27 @@ const FEATURES=[
 ];
 function seenV(){return load("nv_seen",1)}
 function unseen(){const s=seenV();return FEATURES.filter(f=>f.v>s)}
-function updDots(){const n=unseen().length;$("dot1").classList.toggle("hide",!n);$("dot2").classList.toggle("hide",!n);$("setBtn").setAttribute("aria-label",n?"ការកំណត់ មានមុខងារថ្មី":"ការកំណត់");$("newRow").setAttribute("aria-label",n?"មុខងារថ្មីៗ មានមុខងារថ្មី":"មុខងារថ្មីៗ")}
+function updDots(){const n=unseen().length,onBook=!$("book").classList.contains("hide");$("dot1").classList.toggle("hide",!n||onBook);$("dot2").classList.toggle("hide",!n);$("setBtn").setAttribute("aria-label",onBook?"ការកំណត់រឿង":(n?"ការកំណត់ មានមុខងារថ្មី":"ការកំណត់"));$("newRow").setAttribute("aria-label",n?"មុខងារថ្មីៗ មានមុខងារថ្មី":"មុខងារថ្មីៗ")}
 function showSettings(){push({v:"settings"})}
+function showBookSettings(){push({v:"bset",id:cur})}
+function vBSet(){saveScroll();show("bset");const b=books[cur];$("bsTitle").value=b.title;$("bsCov").innerHTML=covHtml(b);head("ការកំណត់រឿង")}
+function resizeCover(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const W=450,H=600,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL("image/jpeg",.85))};im.src=r.result};r.readAsDataURL(f)})}
+async function patchBook(ch,msg){const nm=Object.assign({},books[cur],ch);try{await dbPutMeta(nm)}catch(e){return toast("រក្សាទុកមិនបាន")}books[cur]=nm;$("bsCov").innerHTML=covHtml(nm);toast(msg)}
+function saveTitle(){const t=$("bsTitle").value.trim();if(!t)return toast("សូមដាក់ឈ្មោះរឿង");return patchBook({title:t},"បានប្តូរឈ្មោះរឿង")}
+$("coverFile2").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=await resizeCover(f);await patchBook({cover:d},"បានប្តូររូបគម្រប")}catch(x){toast("រូបភាពនេះបើកមិនបាន")}};
+function removeCover(){if(!books[cur].cover)return toast("រឿងនេះមិនមានរូបគម្របទេ");return patchBook({cover:""},"បានលុបរូបគម្រប")}
+async function delCurBook(){
+  const id=cur;if(!confirm("លុបរឿង «"+books[id].title+"» ?"))return;
+  try{await dbDelBook(id)}catch(e){return toast("លុបមិនបាន")}
+  delete books[id];delete pos[id];save("nv_pos",pos);toast("បានលុបរឿង");goHome();
+}
+/* បន្ថែមជំពូក៖ របៀបអត្ថបទ / ឯកសារ .txt */
+let chMode="text",chFileText="",cntT=0;
+function countCh(t){if(!t||!t.trim())return 0;let n=0,st=false;const re=/^\s*(ជំពូក|chapter)/i;for(const l of t.replace(/\r/g,"").split("\n")){if(re.test(l)&&l.length<120){n++;st=true}else if(!st&&l.trim()){n++;st=true}}return n}
+function updCounts(){$("cntTotal").innerHTML="ជំពូកក្នុងរឿងនេះ៖ <b>"+kh(books[cur].titles.length)+"</b>";$("cntNew").innerHTML="ជំពូកដែលកំពុងដាក់៖ <b>"+kh(countCh(chMode==="text"?$("chText").value:chFileText))+"</b>"}
+function setMode(m){chMode=m;$("boxT").classList.toggle("hide",m!=="text");$("boxF").classList.toggle("hide",m!=="file");$("mdT").classList.toggle("on",m==="text");$("mdF").classList.toggle("on",m==="file");$("mdT").setAttribute("aria-pressed",String(m==="text"));$("mdF").setAttribute("aria-pressed",String(m==="file"));updCounts()}
+$("chText").oninput=()=>{clearTimeout(cntT);cntT=setTimeout(updCounts,250)};
+$("chFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;busy("កំពុងអានឯកសារ...");const r=new FileReader();r.onload=()=>{chFileText=r.result;idle();$("fileInfo").textContent=f.name+" ("+(f.size<1048576?kh(Math.max(1,Math.round(f.size/1024)))+" KB":kh((f.size/1048576).toFixed(1))+" MB")+")";updCounts()};r.onerror=()=>{idle();toast("អានឯកសារមិនបាន")};r.readAsText(f,"UTF-8")};
 function showFeat(k){push({v:k==="new"?"featnew":"featall"})}
 function vSettings(){saveScroll();show("settings");syncSettings();head("ការកំណត់")}
 function vFeat(kind){
