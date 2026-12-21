@@ -89,6 +89,9 @@ small{color:var(--mut)}
 .nextwrap{text-align:center;margin:96px 0 34px}
 .nextbtn{min-width:230px;min-height:56px;padding:0 38px;border-radius:999px;background:linear-gradient(90deg,#4b9cf8,#2149f6);color:#fff;font-size:18px;font-weight:700}
 .nextbtn:disabled{opacity:.35}
+.topnav{display:flex;gap:8px;margin:6px 0 18px}
+.bluepill{flex:1 1 auto;min-height:50px;padding:0 10px;border-radius:999px;background:linear-gradient(90deg,#4b9cf8,#2149f6);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.bluepill:disabled{opacity:.35}
 hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
 .bscover{display:flex;gap:14px;align-items:flex-start}.bscover .cov{width:106px;height:141px}
 .bsbtns{flex:1;display:flex;flex-direction:column;gap:10px}
@@ -171,6 +174,11 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
  </section>
  <!-- អាន -->
  <section id="reader" class="hide">
+  <nav class="topnav" aria-label="ការរុករកជំពូក (ខាងលើ)">
+   <button id="tprev" class="bluepill" aria-label="ជំពូកមុន" onclick="go(-1)">ជំពូកមុន</button>
+   <button class="bluepill" aria-label="ចម្លងជំពូកនេះ" onclick="copyCh()">ចម្លង</button>
+   <button id="tnext" class="bluepill" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់</button>
+  </nav>
   <h2 id="chTitle" tabindex="-1"></h2>
   <div id="text"></div>
   <div class="nextwrap"><button id="next" class="nextbtn" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់</button></div>
@@ -311,7 +319,7 @@ async function openCh(i,sc,f){
   const b=books[cur];ch=Math.max(0,Math.min(i,b.titles.length-1));
   const tok=++chapTok;curChap=null;
   $("title").textContent=b.title;$("chTitle").textContent=b.titles[ch];$("text").textContent="";
-  $("prev").disabled=ch===0;$("next").disabled=ch===b.titles.length-1;
+  $("prev").disabled=$("tprev").disabled=ch===0;$("next").disabled=$("tnext").disabled=ch===b.titles.length-1;
   show("reader");
   let body="";try{body=(await dbGetChapter(cur,ch))||""}catch(e){}
   if(tok!==chapTok)return;
@@ -412,6 +420,8 @@ function syncSettings(){
 }
 /* បញ្ជីមុខងារ — v ជាលេខកំណែ។ មុខងារដែលមាន v ធំជាង nv_seen ត្រូវបានចាត់ទុកថាជា «មុខងារថ្មីៗ» រហូតដល់អ្នកបើកមើល */
 const FEATURES=[
+ {v:4,t:"ប៊ូតុងរុករកជំពូកនៅខាងលើ",d:"នៅខាងលើឈ្មោះជំពូក មានប៊ូតុង ជំពូកមុន ចម្លង និងជំពូកបន្ទាប់ ជាពណ៌ខៀវ។ ប៊ូតុងនៅខាងក្រោមនៅដដែល។"},
+ {v:4,t:"រូបតំណាងកម្មវិធីថ្មី",d:"រូបតំណាងសៀវភៅមាសលើផ្ទៃបៃតង។"},
  {v:3,t:"ការកំណត់រឿង",d:"ប៊ូតុង ⚙ នៅទំព័ររឿង៖ ប្តូរឈ្មោះរឿង ប្តូរ ឬលុបរូបគម្រប និងលុបរឿង។ ប៊ូតុងលុបលើកាតត្រូវបានយកចេញ ដើម្បីកុំចុចខុស។"},
  {v:3,t:"បន្ថែមជំពូក៖ អត្ថបទ ឬឯកសារ .txt",d:"ជ្រើសដាក់ជំពូកដោយចម្លងបិទភ្ជាប់ ឬដោយជ្រើសឯកសារ .txt។ បង្ហាញចំនួនជំពូកក្នុងរឿង និងចំនួនជំពូកដែលកំពុងដាក់។ ប៊ូតុង «បន្ថែម» នៅខាងលើស្តាំ។"},
  {v:2,t:"ការកំណត់",d:"ប៊ូតុងការកំណត់នៅជ្រុងខាងលើស្តាំ។ មានទំហំអក្សរ ពណ៌ងងឹត/ស្រាល បញ្ជីមុខងារទាំងអស់ និងមុខងារថ្មីៗ។"},
