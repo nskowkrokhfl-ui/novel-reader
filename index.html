@@ -9,10 +9,18 @@
 body.light{--bg:#f4faf7;--fg:#16231d;--mut:#55756a;--card:#fff;--bd:#cfe5db;--ac:#059669;--on:#fff;--acs:rgba(5,150,105,.12);--act:#047857;--dng:rgba(225,29,72,.1);--dngt:#be123c;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:6px;align-items:center;z-index:5}
-header h1{font-size:17px;margin:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--act)}
+header{position:sticky;top:0;background:var(--bg);padding:8px 12px 4px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;justify-content:flex-end;align-items:center;z-index:5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+.setbtn{position:relative;width:52px;padding:0;display:flex;align-items:center;justify-content:center}
+.dot{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;background:#f43f5e;border:2px solid var(--bg)}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f43f5e;margin-left:8px;vertical-align:middle}
+.setcard{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:14px;margin:0 0 12px}
+.setcard h4,.fcard h4{margin:0 0 8px;color:var(--act);font-size:17px}
+.fsrow{display:flex;gap:10px;align-items:center}.fsrow>button{flex:1}.fsrow>span{min-width:48px;text-align:center;font-size:20px;font-weight:700}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
+.fcard{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:14px;margin:0 0 10px}.fcard p{margin:0;color:var(--fg)}
+.muted{color:var(--mut)}
 h1,h2{outline:none}
-header button{flex-shrink:0;min-width:46px;padding:9px 10px}
 h3{color:var(--act);font-size:18px}
 button{font:inherit;font-size:15px;border:0;border-radius:12px;padding:9px 14px;min-height:48px;background:var(--ac);color:var(--on)}
 button.g{background:var(--acs);color:var(--act)}
@@ -82,13 +90,10 @@ small{color:var(--mut)}
 </style>
 </head>
 <body>
-<header>
- <button class="g" id="back" aria-label="បណ្ណាល័យរឿង" onclick="showLib()">☰</button>
- <h1 id="title" tabindex="-1">បណ្ណាល័យ</h1>
- <button class="g" aria-label="បន្ថយទំហំអក្សរ" onclick="fs(-1)">A-</button>
- <button class="g" aria-label="បង្កើនទំហំអក្សរ" onclick="fs(1)">A+</button>
- <button class="g" aria-label="ប្តូរពណ៌ងងឹត ឬស្រាល" onclick="toggleDark()">◐</button>
+<header id="hdr">
+ <button class="g setbtn" id="setBtn" aria-label="ការកំណត់" onclick="showSettings()"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="dot hide" id="dot1" aria-hidden="true"></i></button>
 </header>
+<h1 id="title" class="sr" tabindex="-1"></h1>
 <main>
  <!-- បណ្ណាល័យ -->
  <section id="lib" class="hide">
@@ -160,6 +165,23 @@ small{color:var(--mut)}
   </nav>
   <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
  </section>
+<!-- ការកំណត់ -->
+ <section id="settings" class="hide">
+  <h3>ការកំណត់</h3>
+  <div class="setcard">
+   <h4>ទំហំអក្សរ</h4>
+   <div class="fsrow"><button class="g" aria-label="បន្ថយទំហំអក្សរ" onclick="fs(-1)">A-</button><span id="fsval" role="status" aria-live="polite"></span><button class="g" aria-label="បង្កើនទំហំអក្សរ" onclick="fs(1)">A+</button></div>
+   <p id="fsSample">អត្ថបទគំរូ៖ នេះជាការបង្ហាញទំហំអក្សរសម្រាប់អានរឿង។</p>
+  </div>
+  <div class="setcard">
+   <h4>ពណ៌</h4>
+   <div class="fsrow"><button class="pn" id="thD" onclick="setTheme(false)">ងងឹត</button><button class="pn" id="thL" onclick="setTheme(true)">ស្រាល</button></div>
+  </div>
+  <button class="item setrow" onclick="showFeat('all')"><span>មុខងារទាំងអស់ដែលមាន</span><span aria-hidden="true">›</span></button>
+  <button class="item setrow" id="newRow" onclick="showFeat('new')"><span>មុខងារថ្មីៗ <i class="dot2 hide" id="dot2" aria-hidden="true"></i></span><span aria-hidden="true">›</span></button>
+ </section>
+ <section id="featall" class="hide"><h3>មុខងារទាំងអស់ដែលមាន</h3><div id="featAllList"></div></section>
+ <section id="featnew" class="hide"><h3>មុខងារថ្មីៗ</h3><div id="featNewList"></div></section>
 </main>
 <div id="rangeMenu" class="ov hide" role="dialog" aria-modal="true" aria-label="ជ្រើសផ្នែកជំពូក" onclick="if(event.target===this)closeRange()">
  <div class="sheet"><h3 id="rangeH" tabindex="-1">ជ្រើសផ្នែកជំពូក</h3><div id="rangeList"></div><button class="g" style="width:100%" onclick="closeRange()">បិទ</button></div>
@@ -172,7 +194,7 @@ function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
 let books={}, pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
-function show(id){["lib","empty","add","book","addch","reader"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){["lib","empty","add","book","addch","reader","settings","featall","featnew"].forEach(x=>$(x).classList.toggle("hide",x!==id));$("hdr").classList.toggle("hide",!["lib","empty","book"].includes(id));updDots()}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const KH="០១២៣៤៥៦៧៨៩";function kh(n){return String(n).replace(/\d/g,d=>KH[d])}
 /* ---- កន្លែងផ្ទុកទិន្នន័យ (IndexedDB) ---- */
@@ -272,6 +294,9 @@ function render(st){
   else if(st.v==="book"){cur=st.id;vBook()}
   else if(st.v==="addch"){cur=st.id;vAddCh()}
   else if(st.v==="add")vAdd();
+  else if(st.v==="settings")vSettings();
+  else if(st.v==="featall")vFeat("all");
+  else if(st.v==="featnew")vFeat("new");
   else vLib();
 }
 function push(st){st.d=(history.state&&history.state.d||0)+1;history.pushState(st,"");render(st)}
@@ -340,8 +365,41 @@ async function addChapters(){
 function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]={ch,sc:window.scrollY};save("nv_pos",pos)}}
 let tm;window.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(saveScroll,400)});
 document.addEventListener("visibilitychange",saveScroll);window.addEventListener("pagehide",saveScroll);
-function fs(d){size=Math.max(14,Math.min(34,size+d*2));save("nv_size",size);$("text").style.fontSize=size+"px"}
-function toggleDark(){document.body.classList.toggle("light");save("nv_light",document.body.classList.contains("light"))}
+function fs(d){size=Math.max(14,Math.min(34,size+d*2));save("nv_size",size);$("text").style.fontSize=size+"px";syncSettings()}
+function setTheme(light){document.body.classList.toggle("light",light);save("nv_light",light);syncSettings()}
+function syncSettings(){
+  $("fsval").textContent=kh(size);$("fsSample").style.fontSize=size+"px";
+  const L=document.body.classList.contains("light");
+  $("thD").classList.toggle("on",!L);$("thL").classList.toggle("on",L);
+  $("thD").setAttribute("aria-pressed",String(!L));$("thL").setAttribute("aria-pressed",String(L));
+}
+/* បញ្ជីមុខងារ — v ជាលេខកំណែ។ មុខងារដែលមាន v ធំជាង nv_seen ត្រូវបានចាត់ទុកថាជា «មុខងារថ្មីៗ» រហូតដល់អ្នកបើកមើល */
+const FEATURES=[
+ {v:2,t:"ការកំណត់",d:"ប៊ូតុងការកំណត់នៅជ្រុងខាងលើស្តាំ។ មានទំហំអក្សរ ពណ៌ងងឹត/ស្រាល បញ្ជីមុខងារទាំងអស់ និងមុខងារថ្មីៗ។"},
+ {v:2,t:"កន្លែងផ្ទុករឿងធំ",d:"អាចផ្ទុករឿងវែងរាប់ពាន់ជំពូក និងរឿងច្រើន ដោយមិនពេញទំហំ។ កម្មវិធីបើកលឿន ព្រោះផ្ទុកតែជំពូកដែលកំពុងអាន។"},
+ {v:1,t:"អានដោយគ្មានអ៊ីនធឺណិត",d:"រឿងទាំងអស់រក្សាទុកក្នុងទូរសព្ទ។ អានបានគ្រប់ពេល ទោះគ្មានអ៊ីនធឺណិត។"},
+ {v:1,t:"ចងចាំកន្លែងដែលអានដល់",d:"ពេលបើកកម្មវិធីឡើងវិញ វាបើកត្រង់ជំពូក និងទីតាំងដែលអ្នកបានឈប់។"},
+ {v:1,t:"បណ្ណាល័យរឿង",d:"បង្ហាញរូបគម្រប ឈ្មោះរឿង ចំនួនជំពូក និងជំពូកដែលអានដល់។ ជ្រើសរូបគម្របពេលបន្ថែមរឿង។"},
+ {v:1,t:"ទំព័ររឿង",d:"ប៊ូតុងចាប់ផ្ដើមអាន បញ្ជីជំពូក ២ ជួរ ទំព័រលេខ ៥០ ជំពូក ម៉ឺនុយជ្រើសផ្នែក និងបន្ថែមជំពូកថ្មី។"},
+ {v:1,t:"បន្ថែមជំពូកថ្មី",d:"ចម្លងបិទភ្ជាប់ច្រើនជំពូកក្នុងមួយដង។ កម្មវិធីបំបែកជំពូកដោយស្វ័យប្រវត្តិ។"},
+ {v:1,t:"ចម្លងជំពូក",d:"ប៊ូតុងចម្លងអត្ថបទជំពូកទាំងមូល ដើម្បីយកទៅប្រើកន្លែងផ្សេង។"},
+ {v:1,t:"ប៊ូតុងថយក្រោយ",d:"ប៊ូតុងថយក្រោយរបស់ទូរសព្ទត្រឡប់មួយជំហានម្តងៗ៖ ទំព័រអាន ទៅទំព័ររឿង ទៅបណ្ណាល័យ។"},
+ {v:1,t:"ពណ៌ខ្មៅសម្រាប់អេក្រង់ OLED",d:"ផ្ទៃខ្មៅសុទ្ធ ជួយសន្សំថ្ម។ មានពណ៌ស្រាលជាជម្រើស។"},
+ {v:1,t:"ដំណើរការជាមួយ TalkBack",d:"កម្មវិធីអានអេក្រង់អាចអានឈ្មោះរឿង ចំនួនជំពូក និងជំពូកដែលអានដល់ដាច់ពីគ្នា។"}
+];
+function seenV(){return load("nv_seen",1)}
+function unseen(){const s=seenV();return FEATURES.filter(f=>f.v>s)}
+function updDots(){const n=unseen().length;$("dot1").classList.toggle("hide",!n);$("dot2").classList.toggle("hide",!n);$("setBtn").setAttribute("aria-label",n?"ការកំណត់ មានមុខងារថ្មី":"ការកំណត់");$("newRow").setAttribute("aria-label",n?"មុខងារថ្មីៗ មានមុខងារថ្មី":"មុខងារថ្មីៗ")}
+function showSettings(){push({v:"settings"})}
+function showFeat(k){push({v:k==="new"?"featnew":"featall"})}
+function vSettings(){saveScroll();show("settings");syncSettings();head("ការកំណត់")}
+function vFeat(kind){
+  saveScroll();show(kind==="new"?"featnew":"featall");
+  const s=seenV(),list=kind==="new"?unseen():FEATURES.filter(f=>f.v<=s).sort((a,b)=>b.v-a.v);
+  $(kind==="new"?"featNewList":"featAllList").innerHTML=list.length?list.map(f=>`<div class="fcard"><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p></div>`).join(""):`<p class="muted">${kind==="new"?"មិនមានមុខងារថ្មីទេ":"មិនទាន់មានមុខងារ"}</p>`;
+  head(kind==="new"?"មុខងារថ្មីៗ":"មុខងារទាំងអស់ដែលមាន");
+  if(kind==="new"&&list.length){save("nv_seen",Math.max(...FEATURES.map(f=>f.v)));updDots()}
+}
 function copyCh(){
   const t=curChap;if(!t)return toast("សូមរង់ចាំបន្តិច");const s=t.t+"\n\n"+t.c;
   const ok=()=>toast("បានចម្លងរួចរាល់");
