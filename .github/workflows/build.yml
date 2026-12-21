@@ -1,3 +1,4 @@
+
 name: Build APK
 on: workflow_dispatch
 permissions:
@@ -21,6 +22,13 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make app icons
+        run: |
+          pip install pillow
+          python3 make_icons.py
       - name: Use fixed signing key
         run: |
           mkdir -p ~/.android
