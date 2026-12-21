@@ -69,7 +69,7 @@ small{color:var(--mut)}
 #bcover .cov{width:165px;height:220px;border-radius:4px}
 #bcover .cov.def{font-size:72px}
 .bhead h2{margin:0 0 10px;color:var(--act);font-size:28px;line-height:1.4;overflow-wrap:anywhere}
-.startbtn{width:100%;min-height:60px;padding:14px;font-size:20px;font-weight:700;border-radius:14px;box-shadow:0 6px 22px rgba(16,185,129,.3)}
+.startbtn{width:100%;min-height:60px;padding:14px;font-size:20px;font-weight:700;border-radius:14px;background:linear-gradient(90deg,#4b9cf8,#1c43ee);color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.38)}
 .chhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:28px 0 14px;border-bottom:1px solid var(--bd)}
 .chhead h3{margin:0;padding:0 2px 8px;border-bottom:3px solid var(--ac);margin-bottom:-1px;font-size:20px}
 .chhead button{margin-bottom:8px}
@@ -86,6 +86,10 @@ small{color:var(--mut)}
 .rg{background:var(--card);color:var(--fg);border:1px solid var(--bd)}.rg.on{border-color:var(--ac);color:var(--act);background:var(--acs)}
 #chText{height:300px}
 .ctr{text-align:center}
+.nextwrap{text-align:center;margin:96px 0 34px}
+.nextbtn{min-width:230px;min-height:56px;padding:0 38px;border-radius:999px;background:linear-gradient(90deg,#4b9cf8,#2149f6);color:#fff;font-size:18px;font-weight:700}
+.nextbtn:disabled{opacity:.35}
+hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
 .hide{display:none}
 </style>
 </head>
@@ -158,10 +162,11 @@ small{color:var(--mut)}
  <section id="reader" class="hide">
   <h2 id="chTitle" tabindex="-1"></h2>
   <div id="text"></div>
+  <div class="nextwrap"><button id="next" class="nextbtn" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់</button></div>
+  <hr class="div">
   <nav class="nav" aria-label="ការរុករកជំពូក">
-   <button id="prev" class="g" aria-label="ជំពូកមុន" onclick="go(-1)">« ជំពូកមុន</button>
+   <button id="prev" class="g" aria-label="ជំពូកមុន" onclick="go(-1)">ជំពូកមុន</button>
    <button class="g" aria-label="បញ្ជីជំពូក" onclick="backToBook()">បញ្ជី</button>
-   <button id="next" aria-label="ជំពូកបន្ទាប់" onclick="go(1)">ជំពូកបន្ទាប់ »</button>
   </nav>
   <button class="g" style="width:100%" onclick="copyCh()">ចម្លងជំពូកនេះ</button>
  </section>
