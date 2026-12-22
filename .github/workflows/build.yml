@@ -57,10 +57,12 @@ jobs:
           FP=$(keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk 2>&1 | grep -m1 "SHA256" || true)
           echo "$FP"
           echo "fp=$FP" >> "$GITHUB_OUTPUT"
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "Aurenth-${{ github.run_number }}.apk"
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Build ${{ github.run_number }}
+          tag_name: aurenth-${{ github.run_number }}
+          name: Aurenth ${{ github.run_number }}
           body: "Signature ${{ steps.sig.outputs.fp }}"
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: Aurenth-${{ github.run_number }}.apk
