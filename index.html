@@ -6,7 +6,26 @@
 <title>Aurenth</title>
 <style>
 :root{--bg:#000;--fg:#dcdcdc;--mut:#7f9a90;--card:#0b130f;--bd:#173026;--ac:#10b981;--on:#00140c;--acs:rgba(16,185,129,.16);--act:#6ee7b7;--dng:rgba(244,63,94,.15);--dngt:#fda4af;color-scheme:dark}
-body.light{--bg:#f4faf7;--fg:#16231d;--mut:#55756a;--card:#fff;--bd:#cfe5db;--ac:#059669;--on:#fff;--acs:rgba(5,150,105,.12);--act:#047857;--dng:rgba(225,29,72,.1);--dngt:#be123c;color-scheme:light}
+body.t-dark{--bg:#0f1714;--fg:#dde6e1;--mut:#86a094;--card:#16211c;--bd:#24372f;--ac:#10b981;--on:#00140c;--acs:rgba(16,185,129,.18);--act:#6ee7b7;--dng:rgba(244,63,94,.16);--dngt:#fda4af;color-scheme:dark}
+body.t-light{--bg:#f4faf7;--fg:#16231d;--mut:#55756a;--card:#fff;--bd:#cfe5db;--ac:#059669;--on:#fff;--acs:rgba(5,150,105,.12);--act:#047857;--dng:rgba(225,29,72,.1);--dngt:#be123c;color-scheme:light}
+body.t-sepia{--bg:#f3e9d2;--fg:#3b2f1f;--mut:#7a6a52;--card:#faf2de;--bd:#dccfae;--ac:#2f7a5a;--on:#fff;--acs:rgba(47,122,90,.14);--act:#256b4c;--dng:rgba(190,60,60,.12);--dngt:#a32d2d;color-scheme:light}
+@font-face{font-family:Battambang;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/battambang-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:Battambang;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/battambang-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Battambang;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/battambang-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:Battambang;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/battambang-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Hanuman;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/hanuman-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:Hanuman;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/hanuman-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Hanuman;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/hanuman-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:Hanuman;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/hanuman-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:NotoKhmerApp;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-khmer-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:NotoKhmerApp;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-khmer-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:NotoKhmerApp;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-sans-khmer-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:NotoKhmerApp;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-sans-khmer-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:KantumruyPro;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/kantumruy-pro-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:KantumruyPro;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/kantumruy-pro-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:KantumruyPro;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/kantumruy-pro-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+@font-face{font-family:KantumruyPro;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/kantumruy-pro-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--lh:1.9;--mg:0px;--rf:"Noto Sans Khmer","Khmer OS",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans Khmer","Khmer OS",sans-serif;line-height:1.9}
 header{position:sticky;top:0;background:var(--bg);padding:8px 12px 4px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;justify-content:flex-end;align-items:center;z-index:5}
@@ -28,8 +47,8 @@ button.d{background:var(--dng);color:var(--dngt)}
 button:active{opacity:.7}
 button:disabled{opacity:.35}
 main{padding:14px;max-width:700px;margin:auto}
-#chTitle{color:var(--act);border-bottom:1px solid var(--bd);padding-bottom:8px;font-size:22px}
-#text{font-size:19px;word-wrap:break-word}#text p{margin:0 0 .8em}
+#chTitle{color:var(--act);border-bottom:1px solid var(--bd);padding-bottom:8px;font-size:22px;padding-inline:var(--mg);font-family:var(--rf)}
+#text{font-size:19px;word-wrap:break-word;line-height:var(--lh);padding-inline:var(--mg);font-family:var(--rf)}#text p{margin:0 0 .8em}
 .nav{display:flex;gap:8px;margin:18px 0}.nav button{flex:1}
 button.item{width:100%;text-align:left;background:var(--card);color:var(--fg);font-size:16px;border:1px solid var(--bd);border-radius:14px;margin:6px 0;line-height:1.6;padding:12px 14px}
 button.item b{color:var(--act)}
@@ -97,6 +116,16 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
 .bsbtns{flex:1;display:flex;flex-direction:column;gap:10px}
 .chhead2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.chhead2 h3{margin:0}
 .cnt{margin:2px 0;font-size:16px}.cnt b{color:var(--act);font-size:18px}.modes{margin:14px 0}.modes button{flex:1}
+.pghead{display:flex;align-items:center;gap:10px;margin:0 0 14px}.pghead h3{margin:0}
+.backbtn{flex:none;width:48px;padding:0;display:flex;align-items:center;justify-content:center}
+#sampleCard{position:sticky;top:0;z-index:4;max-height:36vh;overflow:auto;margin-bottom:12px;background:var(--card)}
+#fsSample{margin:0;line-height:var(--lh);padding-inline:var(--mg);font-family:var(--rf)}
+.seg{display:flex;gap:8px}.seg>button{flex:1}
+.seg4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.fontbtn{width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+button.fontbtn.on{border-color:var(--ac);background:var(--acs);color:var(--act)}
+button.fontbtn.on::after{content:"✓";font-weight:700}
+.ver{text-align:center;color:var(--mut);font-size:13px;margin:24px 0 10px}
 .hide{display:none}
 </style>
 </head>
@@ -191,7 +220,7 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
  </section>
 <!-- ការកំណត់រឿង -->
  <section id="bset" class="hide">
-  <h3>ការកំណត់រឿង</h3>
+  <div class="pghead"><button class="g backbtn" aria-label="ថយក្រោយ" onclick="history.back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h3>ការកំណត់រឿង</h3></div>
   <div class="setcard">
    <h4>ឈ្មោះរឿង</h4>
    <input type="text" id="bsTitle" aria-label="ឈ្មោះរឿង">
@@ -211,21 +240,40 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
  </section>
  <!-- ការកំណត់ -->
  <section id="settings" class="hide">
-  <h3>ការកំណត់</h3>
+  <div class="pghead"><button class="g backbtn" aria-label="ថយក្រោយ" onclick="history.back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h3>ការកំណត់</h3></div>
+  <div class="setcard" id="sampleCard"><h4>អត្ថបទគំរូ</h4><p id="fsSample">អត្ថបទគំរូ៖ នេះជាការបង្ហាញទំហំអក្សរ គម្លាតបន្ទាត់ និងគម្លាតគែមសម្រាប់អានរឿង។ ជើងអក្សរ និងស្រៈលើ-ក្រោម មិនគួរប៉ះគ្នា ឬណែនពេកទេ។</p></div>
   <div class="setcard">
    <h4>ទំហំអក្សរ</h4>
    <div class="fsrow"><button class="g" aria-label="បន្ថយទំហំអក្សរ" onclick="fs(-1)">A-</button><span id="fsval" role="status" aria-live="polite"></span><button class="g" aria-label="បង្កើនទំហំអក្សរ" onclick="fs(1)">A+</button></div>
-   <p id="fsSample">អត្ថបទគំរូ៖ នេះជាការបង្ហាញទំហំអក្សរសម្រាប់អានរឿង។</p>
   </div>
   <div class="setcard">
-   <h4>ពណ៌</h4>
-   <div class="fsrow"><button class="pn" id="thD" onclick="setTheme(false)">ងងឹត</button><button class="pn" id="thL" onclick="setTheme(true)">ស្រាល</button></div>
+   <h4>គម្លាតបន្ទាត់</h4>
+   <div class="seg" id="segLh"><button class="pn" data-v="s" onclick="setLh('s')">តូច</button><button class="pn" data-v="m" onclick="setLh('m')">មធ្យម</button><button class="pn" data-v="l" onclick="setLh('l')">ធំ</button></div>
+  </div>
+  <div class="setcard">
+   <h4>គម្លាតគែមសងខាង</h4>
+   <div class="seg" id="segMg"><button class="pn" data-v="s" onclick="setMg('s')">តូច</button><button class="pn" data-v="m" onclick="setMg('m')">មធ្យម</button><button class="pn" data-v="l" onclick="setMg('l')">ធំ</button></div>
+  </div>
+  <div class="setcard">
+   <h4>ពុម្ពអក្សរ</h4>
+   <div id="fontList">
+    <button class="fontbtn" data-v="sys" style="font-family:'Noto Sans Khmer','Khmer OS',sans-serif" onclick="setFont('sys')">ហ្វុនដើមទូរសព្ទ</button>
+    <button class="fontbtn" data-v="batt" style="font-family:Battambang,sans-serif" onclick="setFont('batt')">Battambang (បាត់ដំបង)</button>
+    <button class="fontbtn" data-v="noto" style="font-family:NotoKhmerApp,sans-serif" onclick="setFont('noto')">Noto Sans Khmer</button>
+    <button class="fontbtn" data-v="hanu" style="font-family:Hanuman,sans-serif" onclick="setFont('hanu')">Hanuman (ហនុមាន)</button>
+    <button class="fontbtn" data-v="kant" style="font-family:KantumruyPro,sans-serif" onclick="setFont('kant')">Kantumruy Pro</button>
+   </div>
+  </div>
+  <div class="setcard">
+   <h4>ពណ៌ផ្ទៃអាន</h4>
+   <div class="seg4" id="segTh"><button class="pn" data-v="oled" onclick="setTheme('oled')">ខ្មៅសុទ្ធ</button><button class="pn" data-v="dark" onclick="setTheme('dark')">ងងឹត</button><button class="pn" data-v="light" onclick="setTheme('light')">ភ្លឺ</button><button class="pn" data-v="sepia" onclick="setTheme('sepia')">ក្រដាសចាស់</button></div>
   </div>
   <button class="item setrow" onclick="showFeat('all')"><span>មុខងារទាំងអស់ដែលមាន</span><span aria-hidden="true">›</span></button>
   <button class="item setrow" id="newRow" onclick="showFeat('new')"><span>មុខងារថ្មីៗ <i class="dot2 hide" id="dot2" aria-hidden="true"></i></span><span aria-hidden="true">›</span></button>
+  <p class="ver" id="verLine"></p>
  </section>
- <section id="featall" class="hide"><h3>មុខងារទាំងអស់ដែលមាន</h3><div id="featAllList"></div></section>
- <section id="featnew" class="hide"><h3>មុខងារថ្មីៗ</h3><div id="featNewList"></div></section>
+ <section id="featall" class="hide"><div class="pghead"><button class="g backbtn" aria-label="ថយក្រោយ" onclick="history.back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h3>មុខងារទាំងអស់ដែលមាន</h3></div><div id="featAllList"></div></section>
+ <section id="featnew" class="hide"><div class="pghead"><button class="g backbtn" aria-label="ថយក្រោយ" onclick="history.back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h3>មុខងារថ្មីៗ</h3></div><div id="featNewList"></div></section>
 </main>
 <div id="rangeMenu" class="ov hide" role="dialog" aria-modal="true" aria-label="ជ្រើសផ្នែកជំពូក" onclick="if(event.target===this)closeRange()">
  <div class="sheet"><h3 id="rangeH" tabindex="-1">ជ្រើសផ្នែកជំពូក</h3><div id="rangeList"></div><button class="g" style="width:100%" onclick="closeRange()">បិទ</button></div>
@@ -236,7 +284,19 @@ hr.div{border:0;border-top:1px solid var(--bd);margin:0 0 18px}
 const $=id=>document.getElementById(id);
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("ទំហំពេញ! មិនអាចរក្សាទុកបាន");return false}}
+const BUILD="__BUILD__";
 let books={}, pos=load("nv_pos",{}), size=load("nv_size",19), cur=null, ch=0;
+/* ការកំណត់ការអាន៖ គម្លាតបន្ទាត់ គម្លាតគែម ពុម្ពអក្សរ ពណ៌ */
+const LH={s:1.6,m:1.9,l:2.3},MG={s:0,m:12,l:26};
+const FONTS={sys:'"Noto Sans Khmer","Khmer OS",sans-serif',batt:'"Battambang","Noto Sans Khmer","Khmer OS",sans-serif',noto:'"NotoKhmerApp","Khmer OS",sans-serif',hanu:'"Hanuman","Noto Sans Khmer","Khmer OS",sans-serif',kant:'"KantumruyPro","Noto Sans Khmer","Khmer OS",sans-serif'};
+let lhK=load("nv_lh","m"),mgK=load("nv_mg","s"),fontK=load("nv_font","sys");
+let themeK=load("nv_theme",null);if(!themeK)themeK=load("nv_light",false)?"light":"oled";
+function applyReading(){const r=document.documentElement.style;r.setProperty("--lh",LH[lhK]||1.9);r.setProperty("--mg",(MG[mgK]||0)+"px");r.setProperty("--rf",FONTS[fontK]||FONTS.sys)}
+function applyTheme(){const c=document.body.classList;["t-dark","t-light","t-sepia"].forEach(x=>c.remove(x));if(themeK!=="oled")c.add("t-"+themeK)}
+function setLh(k){lhK=k;save("nv_lh",k);applyReading();syncSettings()}
+function setMg(k){mgK=k;save("nv_mg",k);applyReading();syncSettings()}
+function setFont(k){fontK=k;save("nv_font",k);applyReading();syncSettings()}
+function setTheme(k){themeK=k;save("nv_theme",k);applyTheme();syncSettings()}
 function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>{t.style.opacity=0;t.textContent=""},2500)}
 function show(id){["lib","empty","add","book","addch","reader","settings","featall","featnew","bset"].forEach(x=>$(x).classList.toggle("hide",x!==id));$("hdr").classList.toggle("hide",!["lib","empty","book"].includes(id));$("setBtn").onclick=id==="book"?showBookSettings:showSettings;updDots()}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -411,21 +471,24 @@ function saveScroll(){if(cur&&!$("reader").classList.contains("hide")){pos[cur]=
 let tm;window.addEventListener("scroll",()=>{clearTimeout(tm);tm=setTimeout(saveScroll,400)});
 document.addEventListener("visibilitychange",saveScroll);window.addEventListener("pagehide",saveScroll);
 function fs(d){size=Math.max(14,Math.min(34,size+d*2));save("nv_size",size);$("text").style.fontSize=size+"px";syncSettings()}
-function setTheme(light){document.body.classList.toggle("light",light);save("nv_light",light);syncSettings()}
+function mark(id,val){document.querySelectorAll("#"+id+" [data-v]").forEach(b=>{const on=b.dataset.v===val;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
 function syncSettings(){
   $("fsval").textContent=kh(size);$("fsSample").style.fontSize=size+"px";
-  const L=document.body.classList.contains("light");
-  $("thD").classList.toggle("on",!L);$("thL").classList.toggle("on",L);
-  $("thD").setAttribute("aria-pressed",String(!L));$("thL").setAttribute("aria-pressed",String(L));
+  mark("segLh",lhK);mark("segMg",mgK);mark("fontList",fontK);mark("segTh",themeK);
+  $("verLine").textContent="Aurenth • Build "+(BUILD.charAt(0)==="_"?"dev":kh(BUILD));
 }
 /* បញ្ជីមុខងារ — v ជាលេខកំណែ។ មុខងារដែលមាន v ធំជាង nv_seen ត្រូវបានចាត់ទុកថាជា «មុខងារថ្មីៗ» រហូតដល់អ្នកបើកមើល */
 const FEATURES=[
+ {v:6,t:"ការកំណត់ការអានកាន់តែល្អ",d:"ក្នុងការកំណត់ មានគម្លាតបន្ទាត់ (តូច/មធ្យម/ធំ) និងគម្លាតគែមសងខាង ដែលអ្នកមើលឃើញលទ្ធផលភ្លាមៗក្នុង «អត្ថបទគំរូ»។ ជួយកុំឱ្យជើងអក្សរ និងស្រៈលើ-ក្រោមប៉ះគ្នា។"},
+ {v:6,t:"ជ្រើសរើសពុម្ពអក្សរខ្មែរ",d:"ប្តូរហ្វុនបាន ៥ យ៉ាង៖ ហ្វុនដើមទូរសព្ទ, Battambang, Noto Sans Khmer, Hanuman និង Kantumruy Pro។ ហ្វុនទាំងនេះនៅក្នុងកម្មវិធី ដូច្នេះដំណើរការបានទោះគ្មានអ៊ីនធឺណិត។"},
+ {v:6,t:"ពណ៌ផ្ទៃអាន ៤ យ៉ាង",d:"ខ្មៅសុទ្ធ (OLED សន្សំថ្ម), ងងឹត, ភ្លឺ និងក្រដាសចាស់ (Sepia) សម្រាប់អានពេលថ្ងៃមិនចាំងភ្នែក។"},
+ {v:6,t:"ព្រួញថយក្រោយ និងលេខកំណែ",d:"ប៊ូតុងព្រួញ ← នៅខាងលើទំព័រការកំណត់ ហើយនៅបាតទំព័រមានអក្សរតូច «Aurenth • Build លេខ» ដែលប្តូរដោយស្វ័យប្រវត្តិរាល់ពេលសង់ APK ថ្មី។"},
  {v:5,t:"ឈ្មោះថ្មី Aurenth",d:"កម្មវិធីមានឈ្មោះថ្មី Aurenth ក្រោមរូបតំណាង និងក្នុងបញ្ជីកម្មវិធីរបស់ទូរសព្ទ។ ឯកសារ APK ក៏មានឈ្មោះ Aurenth ជាមួយលេខកំណែសង់ដែរ។ រឿងទាំងអស់នៅដដែល។"},
  {v:4,t:"ប៊ូតុងរុករកជំពូកនៅខាងលើ",d:"នៅខាងលើឈ្មោះជំពូក មានប៊ូតុង ជំពូកមុន ចម្លង និងជំពូកបន្ទាប់ ជាពណ៌ខៀវ។ ប៊ូតុងនៅខាងក្រោមនៅដដែល។"},
  {v:4,t:"រូបតំណាងកម្មវិធីថ្មី",d:"រូបតំណាងសៀវភៅមាសលើផ្ទៃបៃតង។"},
  {v:3,t:"ការកំណត់រឿង",d:"ប៊ូតុង ⚙ នៅទំព័ររឿង៖ ប្តូរឈ្មោះរឿង ប្តូរ ឬលុបរូបគម្រប និងលុបរឿង។ ប៊ូតុងលុបលើកាតត្រូវបានយកចេញ ដើម្បីកុំចុចខុស។"},
  {v:3,t:"បន្ថែមជំពូក៖ អត្ថបទ ឬឯកសារ .txt",d:"ជ្រើសដាក់ជំពូកដោយចម្លងបិទភ្ជាប់ ឬដោយជ្រើសឯកសារ .txt។ បង្ហាញចំនួនជំពូកក្នុងរឿង និងចំនួនជំពូកដែលកំពុងដាក់។ ប៊ូតុង «បន្ថែម» នៅខាងលើស្តាំ។"},
- {v:2,t:"ការកំណត់",d:"ប៊ូតុងការកំណត់នៅជ្រុងខាងលើស្តាំ។ មានទំហំអក្សរ ពណ៌ងងឹត/ស្រាល បញ្ជីមុខងារទាំងអស់ និងមុខងារថ្មីៗ។"},
+ {v:2,t:"ការកំណត់",d:"ប៊ូតុងការកំណត់នៅជ្រុងខាងលើស្តាំ។ មានទំហំអក្សរ ពណ៌ផ្ទៃអាន បញ្ជីមុខងារទាំងអស់ និងមុខងារថ្មីៗ។"},
  {v:2,t:"កន្លែងផ្ទុករឿងធំ",d:"អាចផ្ទុករឿងវែងរាប់ពាន់ជំពូក និងរឿងច្រើន ដោយមិនពេញទំហំ។ កម្មវិធីបើកលឿន ព្រោះផ្ទុកតែជំពូកដែលកំពុងអាន។"},
  {v:1,t:"អានដោយគ្មានអ៊ីនធឺណិត",d:"រឿងទាំងអស់រក្សាទុកក្នុងទូរសព្ទ។ អានបានគ្រប់ពេល ទោះគ្មានអ៊ីនធឺណិត។"},
  {v:1,t:"ចងចាំកន្លែងដែលអានដល់",d:"ពេលបើកកម្មវិធីឡើងវិញ វាបើកត្រង់ជំពូក និងទីតាំងដែលអ្នកបានឈប់។"},
@@ -434,10 +497,10 @@ const FEATURES=[
  {v:1,t:"បន្ថែមជំពូកថ្មី",d:"ចម្លងបិទភ្ជាប់ច្រើនជំពូកក្នុងមួយដង។ កម្មវិធីបំបែកជំពូកដោយស្វ័យប្រវត្តិ។"},
  {v:1,t:"ចម្លងជំពូក",d:"ប៊ូតុងចម្លងអត្ថបទជំពូកទាំងមូល ដើម្បីយកទៅប្រើកន្លែងផ្សេង។"},
  {v:1,t:"ប៊ូតុងថយក្រោយ",d:"ប៊ូតុងថយក្រោយរបស់ទូរសព្ទត្រឡប់មួយជំហានម្តងៗ៖ ទំព័រអាន ទៅទំព័ររឿង ទៅបណ្ណាល័យ។"},
- {v:1,t:"ពណ៌ខ្មៅសម្រាប់អេក្រង់ OLED",d:"ផ្ទៃខ្មៅសុទ្ធ ជួយសន្សំថ្ម។ មានពណ៌ស្រាលជាជម្រើស។"},
+ {v:1,t:"ពណ៌ខ្មៅសម្រាប់អេក្រង់ OLED",d:"ផ្ទៃខ្មៅសុទ្ធ ជួយសន្សំថ្ម។ មានពណ៌ភ្លឺជាជម្រើស។"},
  {v:1,t:"ដំណើរការជាមួយ TalkBack",d:"កម្មវិធីអានអេក្រង់អាចអានឈ្មោះរឿង ចំនួនជំពូក និងជំពូកដែលអានដល់ដាច់ពីគ្នា។"}
 ];
-function seenV(){return load("nv_seen",1)}
+function seenV(){return load("nv_seen",5)}
 function unseen(){const s=seenV();return FEATURES.filter(f=>f.v>s)}
 function updDots(){const n=unseen().length,onBook=!$("book").classList.contains("hide");$("dot1").classList.toggle("hide",!n||onBook);$("dot2").classList.toggle("hide",!n);$("setBtn").setAttribute("aria-label",onBook?"ការកំណត់រឿង":(n?"ការកំណត់ មានមុខងារថ្មី":"ការកំណត់"));$("newRow").setAttribute("aria-label",n?"មុខងារថ្មីៗ មានមុខងារថ្មី":"មុខងារថ្មីៗ")}
 function showSettings(){push({v:"settings"})}
@@ -475,7 +538,7 @@ function copyCh(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,fb);else fb();
   function fb(){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("ចម្លងមិនបាន")}a.remove()}
 }
-if(load("nv_light",false))document.body.classList.add("light");
+applyTheme();applyReading();
 // បើកឡើងវិញ ទៅកន្លែងដែលបានឈប់ដោយស្វ័យប្រវត្តិ
 /* ប៊ូតុងថយក្រោយរបស់ Android (តាមរយៈ @capacitor/app) */
 (function(){

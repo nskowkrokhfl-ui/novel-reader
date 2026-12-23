@@ -6,6 +6,10 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0",
-    "@capacitor/app": "^7.0.0"
+    "@capacitor/app": "^7.0.0",
+    "@fontsource/battambang": "^5.0.0",
+    "@fontsource/hanuman": "^5.0.0",
+    "@fontsource/noto-sans-khmer": "^5.0.0",
+    "@fontsource/kantumruy-pro": "^5.0.0"
   }
 }
